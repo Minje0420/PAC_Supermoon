@@ -1,0 +1,62 @@
+{
+  "_comment": [
+    "청크 해석 정책 테이블. AI 계층은 청크에 policy_id 만 실어보낸다.",
+    "길이 단위 m, 각도 rad, 시간 ms."
+  ],
+  "policies": [
+    {
+      "policy_id": 0,
+      "name": "default-conservative",
+      "target_frame": "world_fixed",
+      "max_age_ms": 200.0,
+      "min_remaining_steps": 3,
+      "max_step_pos_m": 0.005,
+      "max_step_rot_rad": 0.04,
+      "gap_small_m": 0.002,
+      "gap_reject_m": 0.01,
+      "gap_reject_rad": 0.4,
+      "reanchor": "reject",
+      "decay_tau_ms": 150.0,
+      "on_broken_commit": "reject",
+      "safe_eef": 0
+    },
+    {
+      "policy_id": 1,
+      "name": "seam-welding",
+      "_note": "용접선/도포: 대상이 월드에 고정 -> 절대 목표로 수렴시킨다",
+      "target_frame": "world_fixed",
+      "max_age_ms": 300.0,
+      "min_remaining_steps": 2,
+      "max_step_pos_m": 0.008,
+      "max_step_rot_rad": 0.06,
+      "workspace_min": [-0.5, -0.5, -0.05],
+      "workspace_max": [0.5, 0.5, 0.6],
+      "gap_small_m": 0.002,
+      "gap_reject_m": 0.03,
+      "gap_reject_rad": 0.6,
+      "reanchor": "offset_decay",
+      "decay_tau_ms": 150.0,
+      "max_corr_speed": 0.25,
+      "max_corr_ang_speed": 1.5,
+      "on_broken_commit": "reanchor",
+      "safe_eef": 0
+    },
+    {
+      "policy_id": 2,
+      "name": "relative-motion",
+      "_note": "밀기/흔들기처럼 궤적의 모양만 의미가 있는 작업. 건너뛰지 않고 전체를 실행한다",
+      "target_frame": "body_relative",
+      "time_align": "restart",
+      "max_age_ms": 400.0,
+      "min_remaining_steps": 1,
+      "max_step_pos_m": 0.008,
+      "max_step_rot_rad": 0.06,
+      "gap_small_m": 0.005,
+      "gap_reject_m": 0.2,
+      "gap_reject_rad": 1.5,
+      "reanchor": "offset_decay",
+      "on_broken_commit": "reanchor",
+      "safe_eef": 0
+    }
+  ]
+}

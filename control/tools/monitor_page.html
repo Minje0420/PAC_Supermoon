@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제어 계층 모니터</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel2:#1b222c; --line:#263040;
+    --ink:#e6edf3; --ink2:#9fb0c3; --muted:#6b7b8e;
+    --cmd:#4aa3ff; --meas:#ff8a4c; --seam:#7b8794;
+    --ok:#3fb950; --warn:#e3b341; --hold:#bc8cff; --crit:#f85149;
+    --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.45}
+  .app{display:grid;grid-template-columns:392px minmax(0,1fr);gap:12px;height:100%;padding:12px}
+  @media (max-width:980px){.app{grid-template-columns:1fr;height:auto}}
+
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .col.left{overflow-y:auto}
+
+  .hdr{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .hdr h1{font-size:14px;margin:0;font-weight:600;letter-spacing:.01em}
+  .hdr .rx{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  /* ---- 구조도 ---- */
+  .mod{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  .mod.ext{background:transparent;border-style:dashed}
+  .mod .t{font-size:11.5px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+  .mod .t em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .mod .v{font-family:var(--mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+  .mod .v small{color:var(--muted);font-size:10.5px}
+  .mod.hot{border-color:var(--cmd);box-shadow:0 0 0 1px var(--cmd) inset}
+  .arrow{color:var(--muted);text-align:center;font-family:var(--mono);font-size:11px;line-height:1;margin:-3px 0}
+  .arrow span{color:var(--muted);font-family:var(--mono);font-size:10px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .pill{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;font-family:var(--mono)}
+
+  /* ---- 오른쪽 ---- */
+  .hud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .hud .k{font-size:10.5px;color:var(--muted);display:block;letter-spacing:.04em}
+  .hud .v{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+  .view{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px 8px;min-width:0}
+  .view h2{font-size:11px;margin:0 0 4px;color:var(--ink2);font-weight:600;display:flex;justify-content:space-between}
+  .view h2 em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  canvas{display:block;width:100%;border-radius:4px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--ink2);padding:2px 2px 0}
+  .legend i{display:inline-block;width:14px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+  .legend b{font-weight:400;color:var(--muted)}
+  .wait{color:var(--muted);font-family:var(--mono);font-size:12px;padding:10px}
+  /* 성능 패널 */
+  .perf-grid{display:flex;flex-wrap:wrap;gap:6px 22px;padding:2px 2px 8px}
+  .perf-grid .k{font-size:10.5px;color:var(--muted);display:block;letter-spacing:.04em}
+  .perf-grid .v{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+  .perf-grid .v.bad{color:var(--crit)} .perf-grid .v.warn{color:var(--warn)} .perf-grid .v.ok{color:var(--ok)}
+  .e2e{padding:0 2px 2px}
+  .e2e .bar{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+  .e2e .seg{display:block;height:100%}
+  .e2e .seg.s1{background:#4ad9d9} .e2e .seg.s2{background:#b48cf2}
+  .e2e-lab{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:var(--ink2);margin-top:5px}
+  .e2e-lab b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .e2e-lab em{font-style:normal;color:var(--muted);font-family:var(--mono);font-size:10px}
+  .e2e-lab .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .e2e-lab .sw.s1{background:#4ad9d9} .e2e-lab .sw.s2{background:#b48cf2}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= 왼쪽: 구조도 ================= -->
+  <div class="col left">
+    <div class="hdr"><h1>제어 계층 구조도</h1><span class="rx" id="rx">대기 중…</span></div>
+
+    <div class="mod ext" id="m-ai">
+      <div class="t"><span>AI 추론 계층</span><em id="ai-anchor">—</em></div>
+      <div class="v" id="ai-v">—</div>
+    </div>
+    <div class="arrow">▼ <span>ActionChunk (증분 EEF delta)</span></div>
+
+    <div class="mod" id="m-rx">
+      <div class="t"><span>Sequence 수신 버퍼</span><em>최신 우선</em></div>
+      <div class="v" id="rx-v">—</div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="mod" id="m-val">
+      <div class="t"><span>유효성 · 범위 · 시간 검증</span></div>
+      <div class="v" id="val-v">—</div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="mod" id="m-anc">
+      <div class="t"><span>anchor 결정 · 시간 정렬</span><em id="anc-mode">—</em></div>
+      <div class="v" id="anc-v">—</div>
+    </div>
+    <div class="arrow">▼ <span>절대 목표 궤적</span></div>
+
+    <div class="mod" id="m-play">
+      <div class="t"><span>시퀀스 재생 · 보간</span></div>
+      <div class="v" id="play-v">—</div>
+    </div>
+    <div class="row2">
+      <div class="mod" id="m-blend">
+        <div class="t"><span>블렌딩 오프셋</span></div>
+        <div class="v" id="blend-v">—</div>
+      </div>
+      <div class="mod" id="m-rate">
+        <div class="t"><span>재생 배율</span></div>
+        <div class="v" id="rate-v">—</div>
+      </div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="row2">
+      <div class="mod"><div class="t"><span>노이즈 필터</span></div><div class="v" id="filt-v">—</div></div>
+      <div class="mod"><div class="t"><span>Admittance</span></div><div class="v" id="adm-v">—</div></div>
+    </div>
+    <div class="arrow">▼</div>
+
+    <div class="mod" id="m-lim">
+      <div class="t"><span>속도 · 가속도 리미터</span></div>
+      <div class="v" id="lim-v">—</div>
+    </div>
+    <div class="arrow">▼ <span>목표 EE pose (1 kHz) + EEF</span></div>
+
+    <div class="mod" id="m-hal">
+      <div class="t"><span>통신 HAL 계층 → 로봇</span><em id="hal-eef">—</em></div>
+      <div class="v" id="hal-v">—</div>
+    </div>
+    <div class="arrow">▲ <span>측정 pose (FK)</span></div>
+    <div class="mod" id="m-fb">
+      <div class="t"><span>State Feedback</span></div>
+      <div class="v" id="fb-v">—</div>
+    </div>
+
+    <div class="row2" style="margin-top:2px">
+      <div class="mod"><div class="t"><span>상태기계</span></div><div class="v" id="mode-v">—</div></div>
+      <div class="mod"><div class="t"><span>지연 추정 → AI</span></div><div class="v" id="lat-v">—</div></div>
+    </div>
+  </div>
+
+  <!-- ================= 오른쪽: EE pose ================= -->
+  <div class="col">
+    <div class="hud">
+      <div><span class="k">경과</span><span class="v" id="h-t">—</span></div>
+      <div><span class="k">모드</span><span class="v" id="h-mode">—</span></div>
+      <div><span class="k">재생</span><span class="v" id="h-rate">—</span></div>
+      <div><span class="k">펌프</span><span class="v" id="h-eef">—</span></div>
+      <div><span class="k">추종 오차</span><span class="v" id="h-err">—</span></div>
+      <div><span class="k">블렌딩 오프셋</span><span class="v" id="h-off">—</span></div>
+      <div><span class="k">목표 x,y,z</span><span class="v" id="h-tgt">—</span></div>
+      <div><span class="k">목표 yaw</span><span class="v" id="h-yaw">—</span></div>
+    </div>
+
+    <div class="view" id="perf">
+      <h2><span>성능 (실시간) — 미션 요구사항 ⑤</span><em id="perf-target">목표 1 kHz · 지터 ±100 µs</em></h2>
+      <div class="perf-grid">
+        <div><span class="k">제어주기 지터 p95</span><span class="v" id="p-j95">—</span></div>
+        <div><span class="k">지터 최대</span><span class="v" id="p-jmax">—</span></div>
+        <div><span class="k">목표 ±100 µs 이내</span><span class="v" id="p-in">—</span></div>
+        <div><span class="k">틱 연산시간 p95</span><span class="v" id="p-cpu">—</span></div>
+        <div><span class="k">주기 초과</span><span class="v" id="p-over">—</span></div>
+      </div>
+      <div class="e2e">
+        <div class="bar"><span class="seg s1" id="e-infer"></span><span class="seg s2" id="e-apply"></span></div>
+        <div class="e2e-lab">
+          <span><i class="sw s1"></i>AI 추론 <b id="e-infer-v">—</b></span>
+          <span><i class="sw s2"></i>제어 반영 <b id="e-apply-v">—</b></span>
+          <span>End-to-End <b id="e-total-v">—</b> <em id="e-p95">—</em></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="view">
+      <h2><span>평면도 (월드 XY) — 위에서 본 EEF</span><em id="v-scale">—</em></h2>
+      <canvas id="top" height="430"></canvas>
+      <div class="legend">
+        <span><i style="border-color:var(--meas)"></i>측정 pose</span>
+        <span><i style="border-color:var(--cmd)"></i>제어 계층 명령</span>
+        <span><i style="border-color:#37d67a;border-top-style:dotted"></i>AI 명령 청크 <b>(색 = 청크별, 밝을수록 최신)</b></span>
+        <span><b>◯ 추론 시작 시점의 기준 위치(anchor) · 속 빈 점 = 도착했을 때 이미 지나간 스텝</b></span>
+      </div>
+    </div>
+
+    <div class="view">
+      <h2><span>측면도 (월드 XZ)</span><em>z 축 = 높이</em></h2>
+      <canvas id="side" height="150"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const MODE = ["IDLE","TRACKING","DRAINING","HOLDING","FAULT"];
+const MODE_COL = ["#6b7b8e","#3fb950","#e3b341","#bc8cff","#f85149"];
+const CHUNK_COL = ["#37d67a","#b48cf2","#ffd24a","#4ad9d9","#f26bb0","#8ab4f8","#f2a26b","#7ee787"];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+let state = null, chunks = [], t0 = null;
+const meas = [], cmd = [];           // 경로 이력 (월드 좌표)
+const MAXPTS = 4000;
+let view = null;                     // {cx, cy, span} 부드럽게 따라가는 뷰
+
+const $ = id => document.getElementById(id);
+const mm = v => (v*1000).toFixed(1);
+const deg = v => (v*57.29578).toFixed(1);
+
+// ---------------- SSE ----------------
+const es = new EventSource("/events");
+es.onmessage = (ev) => {
+  const d = JSON.parse(ev.data);
+  if (d.chunks) chunks = d.chunks;
+  if (d.state) {
+    const s = d.state;
+    if (state === null || s.tick !== state.tick) {
+      if (t0 === null) t0 = s.t_ns;
+      meas.push(s.measured); cmd.push(s.target);
+      if (meas.length > MAXPTS) { meas.shift(); cmd.shift(); }
+    }
+    state = s;
+  }
+  $("rx").textContent = d.state ? `수신 ${d.rx_hz.toFixed(0)} Hz · 청크 ${chunks.length}개 표시` : "제어 계층 대기 중…";
+  if (state) { paintDiagram(); paintHud(); }
+};
+es.onerror = () => { $("rx").textContent = "연결 끊김 — 제어 계층/모니터를 확인하세요"; };
+
+// ---------------- 구조도 ----------------
+function paintDiagram(){
+  const s = state;
+  const last = chunks.length ? chunks[chunks.length-1] : null;
+  if (last){
+    const lag = (last.t_recv_ns - last.t_obs_ns)/1e6;
+    $("ai-v").innerHTML = `#${last.seq} · ${last.n}스텝 × ${last.dt_ms}ms <small>추론 ${lag.toFixed(0)}ms</small>`;
+    $("ai-anchor").textContent = last.anchor_mode === 1 ? "약속 끝 기준" : "관측 시점 기준";
+    $("anc-mode").textContent = last.anchor_mode === 1 ? "COMMIT_END" : "OBS_POSE";
+    $("anc-v").innerHTML = `건너뜀 ${last.skip.toFixed(1)} / ${last.n} 스텝 <small>anchor x ${mm(last.anchor[0])} y ${mm(last.anchor[1])} mm</small>`;
+  }
+  $("rx-v").innerHTML = `수신 ${s.rx_recv} <small>· 덮어써서 버림 ${s.rx_dropped}</small>`;
+  $("val-v").innerHTML = `통과 ${s.rx_accepted} <small>· 거부 ${s.rx_rejected}${s.rx_last_reject?" ("+s.rx_last_reject+")":""}</small>`;
+  $("play-v").innerHTML = `seq #${s.seq} · 위상 ${s.phase.toFixed(2)} / ${s.n_steps} <small>남은 ${(s.remaining_s*1000).toFixed(0)}ms · 전환 ${s.n_switch}회</small>`;
+  $("blend-v").innerHTML = `${s.off_mm.toFixed(2)} mm <small>${s.off_deg.toFixed(2)}° · τ ${s.tau_ms}ms</small>`;
+  $("rate-v").innerHTML = `${s.rate.toFixed(2)} ×`;
+  $("filt-v").innerHTML = `Δ ${s.filt_mm.toFixed(3)} mm`;
+  $("adm-v").innerHTML = s.adm_on ? `${s.adm_mm.toFixed(2)} mm` : `<small>꺼짐 (힘 추정 없음)</small>`;
+  $("lim-v").innerHTML = `잘린 틱 ${s.clamped}`;
+  const t = s.target, m = s.measured;
+  $("hal-v").innerHTML = `x ${mm(t[0])} y ${mm(t[1])} z ${mm(t[2])} mm <small>yaw ${deg(t[5])}°</small>`;
+  $("hal-eef").innerHTML = s.eef ? "펌프 ON" : "펌프 OFF";
+  $("fb-v").innerHTML = `x ${mm(m[0])} y ${mm(m[1])} z ${mm(m[2])} mm <small>오차 ${s.err_mm.toFixed(2)}mm</small>`;
+  $("mode-v").innerHTML = `<span class="pill" style="background:${MODE_COL[s.mode]}22;color:${MODE_COL[s.mode]}">${MODE[s.mode]}</span> <small>epoch ${s.epoch}</small>`;
+  $("lat-v").innerHTML = `p95 ${s.lat_p95_ms} ms <small>ema ${s.lat_ema_ms} · 지터 ${s.lat_jit_ms}</small>`;
+  $("m-hal").classList.toggle("hot", s.mode === 1 || s.mode === 2);
+  paintPerf(s.perf);
+}
+
+// ---- 성능 (미션 요구사항 ⑤) ----
+function paintPerf(p){
+  if (!p) return;
+  const cls = (el, good, warn) => { el.classList.remove("ok","warn","bad");
+    el.classList.add(good ? "ok" : (warn ? "warn" : "bad")); };
+  const j95 = $("p-j95"), jmax = $("p-jmax"), inp = $("p-in");
+  j95.textContent  = p.cycle_p95_us.toFixed(1) + " µs";  cls(j95, p.cycle_p95_us <= 100, p.cycle_p95_us <= 300);
+  jmax.textContent = p.cycle_max_us.toFixed(0) + " µs";  cls(jmax, p.cycle_max_us <= 100, p.cycle_max_us <= 1000);
+  inp.textContent  = p.cycle_in_target_pct.toFixed(1) + " %"; cls(inp, p.cycle_in_target_pct >= 99, p.cycle_in_target_pct >= 95);
+  $("p-cpu").textContent  = p.compute_p95_us.toFixed(0) + " µs";
+  $("p-over").textContent = p.overruns;
+
+  // End-to-End 분해: AI 추론 + 제어 반영
+  const inf = p.infer_p50_ms, app = p.apply_p50_ms, tot = Math.max(inf + app, 0.001);
+  $("e-infer").style.width = (inf / tot * 100) + "%";
+  $("e-apply").style.width = (app / tot * 100) + "%";
+  $("e-infer-v").textContent = inf.toFixed(0) + " ms";
+  $("e-apply-v").textContent = app.toFixed(0) + " ms";
+  $("e-total-v").textContent = p.e2e_p50_ms.toFixed(0) + " ms";
+  $("e-p95").textContent = "p95 " + p.e2e_p95_ms.toFixed(0) + " ms";
+}
+
+function paintHud(){
+  const s = state;
+  $("h-t").textContent = ((s.t_ns - t0)/1e9).toFixed(2) + " s";
+  $("h-mode").innerHTML = `<span class="pill" style="background:${MODE_COL[s.mode]}22;color:${MODE_COL[s.mode]}">${MODE[s.mode]}</span>`;
+  $("h-rate").textContent = s.rate.toFixed(2) + " ×";
+  $("h-eef").innerHTML = s.eef ? '<span style="color:var(--cmd)">ON</span>' : '<span style="color:var(--muted)">OFF</span>';
+  $("h-err").textContent = s.err_mm.toFixed(2) + " mm";
+  $("h-off").textContent = s.off_mm.toFixed(2) + " mm";
+  $("h-tgt").textContent = `${mm(s.target[0])}, ${mm(s.target[1])}, ${mm(s.target[2])}`;
+  $("h-yaw").textContent = deg(s.target[5]) + "°";
+}
+
+// ---------------- 그림 ----------------
+function fit(cv){
+  const dpr = devicePixelRatio || 1;
+  const w = cv.clientWidth, h = parseInt(cv.getAttribute("height"),10);
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.height = h+"px";
+  }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,w,h);
+  return {g,w,h};
+}
+
+function updateView(){
+  // 측정 경로 + 청크 knot 를 모두 담는 창을 잡고, 부드럽게 따라간다
+  let xs=[], ys=[];
+  const recent = meas.slice(-900);
+  for (const p of recent){ xs.push(p[0]); ys.push(p[1]); }
+  for (const c of chunks) for (const k of c.knots){ xs.push(k[0]); ys.push(k[1]); }
+  if (!xs.length) return;
+  const minx=Math.min(...xs), maxx=Math.max(...xs), miny=Math.min(...ys), maxy=Math.max(...ys);
+  const tgt = { cx:(minx+maxx)/2, cy:(miny+maxy)/2, span:Math.max(maxx-minx, (maxy-miny)*1.6, 0.06)*1.25 };
+  if (!view) view = tgt;
+  else { const a=0.12; view = { cx:view.cx+(tgt.cx-view.cx)*a, cy:view.cy+(tgt.cy-view.cy)*a, span:view.span+(tgt.span-view.span)*a }; }
+}
+
+function drawTop(){
+  const {g,w,h} = fit(document.getElementById("top"));
+  g.fillStyle = css("--panel2"); g.fillRect(0,0,w,h);
+  if (!state || !view) { g.fillStyle=css("--muted"); g.font='12px monospace'; g.fillText("제어 계층 대기 중…", 12, 24); return; }
+  const pad = 10, availW = w-2*pad, availH = h-2*pad;
+  const s = availW / view.span;
+  const X = x => pad + (x - (view.cx - view.span/2)) * s;
+  const Y = y => pad + availH/2 - (y - view.cy) * s;
+  document.getElementById("v-scale").textContent = `가로 ${(view.span*1000).toFixed(0)} mm · 격자 10 mm`;
+
+  // 격자
+  g.strokeStyle = css("--line"); g.lineWidth = 1; g.beginPath();
+  const gx0 = Math.ceil((view.cx-view.span/2)/0.01)*0.01;
+  for (let x=gx0; x<=view.cx+view.span/2; x+=0.01){ const px=Math.round(X(x))+.5; g.moveTo(px,pad); g.lineTo(px,h-pad); }
+  const yspan = availH/s;
+  for (let y=Math.ceil((view.cy-yspan/2)/0.01)*0.01; y<=view.cy+yspan/2; y+=0.01){ const py=Math.round(Y(y))+.5; g.moveTo(pad,py); g.lineTo(w-pad,py); }
+  g.stroke();
+
+  // AI 명령 청크 (오래된 것부터, 최신이 가장 밝다)
+  chunks.forEach((c, i) => {
+    const col = CHUNK_COL[c.seq % CHUNK_COL.length];
+    const age = chunks.length - 1 - i;
+    g.globalAlpha = Math.max(0.18, 1 - age*0.16);
+    // 시퀀스 폴리라인
+    g.strokeStyle = col; g.lineWidth = 1.4; g.setLineDash([3,3]); g.beginPath();
+    c.knots.forEach((k,n)=>{ n?g.lineTo(X(k[0]),Y(k[1])):g.moveTo(X(k[0]),Y(k[1])); });
+    g.stroke(); g.setLineDash([]);
+    // knot: 도착했을 때 이미 지난 스텝은 속 빈 점
+    c.knots.forEach((k,n)=>{
+      const knotT = c.t_anchor_ns + n*c.dt_ms*1e6;
+      const past = knotT < c.t_recv_ns;
+      g.beginPath(); g.arc(X(k[0]), Y(k[1]), past?2.2:3.2, 0, 6.2832);
+      if (past){ g.strokeStyle=col; g.lineWidth=1.2; g.stroke(); }
+      else { g.fillStyle=col; g.fill(); }
+    });
+    // anchor = 추론 시작 순간의 기준 위치
+    g.beginPath(); g.arc(X(c.anchor[0]), Y(c.anchor[1]), 6.5, 0, 6.2832);
+    g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
+    if (age < 3){
+      g.fillStyle = col; g.font = '10px ui-monospace,monospace';
+      g.fillText("#"+c.seq, X(c.anchor[0])+9, Y(c.anchor[1])-7);
+    }
+    g.globalAlpha = 1;
+  });
+
+  // 경로
+  const poly = (arr, color, width) => {
+    g.strokeStyle=color; g.lineWidth=width; g.lineJoin="round"; g.lineCap="round"; g.beginPath();
+    arr.forEach((p,i)=>{ i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])); });
+    g.stroke();
+  };
+  poly(cmd, css("--cmd"), 2);
+  poly(meas, css("--meas"), 2);
+
+  // 현재 pose
+  const t = state.target, m = state.measured;
+  g.beginPath(); g.arc(X(t[0]),Y(t[1]),5,0,6.2832); g.strokeStyle=css("--cmd"); g.lineWidth=2; g.stroke();
+  g.save(); g.translate(X(m[0]),Y(m[1])); g.rotate(-m[5]);
+  g.beginPath(); g.moveTo(13,0); g.lineTo(-7,7); g.lineTo(-7,-7); g.closePath();
+  g.fillStyle=css("--meas"); g.fill(); g.strokeStyle=css("--panel2"); g.lineWidth=1.5; g.stroke();
+  g.restore();
+}
+
+function drawSide(){
+  const {g,w,h} = fit(document.getElementById("side"));
+  g.fillStyle = css("--panel2"); g.fillRect(0,0,w,h);
+  if (!state || !view) return;
+  const pad = 10, availW = w-2*pad, availH = h-2*pad;
+  const s = availW / view.span;                       // 가로는 평면도와 같은 배율
+  const X = x => pad + (x - (view.cx - view.span/2)) * s;
+  const zs = meas.slice(-900).map(p=>p[2]).concat(state.target[2]);
+  const zc = (Math.min(...zs)+Math.max(...zs))/2;
+  const zspan = Math.max(Math.max(...zs)-Math.min(...zs), 0.02)*1.6;
+  const Z = z => pad + availH/2 - (z - zc)/zspan*availH;
+
+  g.strokeStyle = css("--line"); g.lineWidth=1; g.beginPath();
+  g.moveTo(pad, Math.round(Z(zc))+.5); g.lineTo(w-pad, Math.round(Z(zc))+.5); g.stroke();
+  g.fillStyle = css("--muted"); g.font='10px ui-monospace,monospace';
+  g.fillText(`z 범위 ±${(zspan*500).toFixed(0)} mm`, pad+2, h-pad-2);
+
+  const poly = (arr, color, width) => {
+    g.strokeStyle=color; g.lineWidth=width; g.beginPath();
+    arr.forEach((p,i)=>{ i?g.lineTo(X(p[0]),Z(p[2])):g.moveTo(X(p[0]),Z(p[2])); });
+    g.stroke();
+  };
+  poly(cmd, css("--cmd"), 1.8);
+  poly(meas, css("--meas"), 1.8);
+  chunks.forEach((c,i)=>{
+    const col = CHUNK_COL[c.seq % CHUNK_COL.length];
+    g.globalAlpha = Math.max(0.18, 1-(chunks.length-1-i)*0.16);
+    g.strokeStyle=col; g.lineWidth=1.2; g.setLineDash([3,3]); g.beginPath();
+    c.knots.forEach((k,n)=>{ n?g.lineTo(X(k[0]),Z(k[2])):g.moveTo(X(k[0]),Z(k[2])); });
+    g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+  });
+  const m = state.measured;
+  g.beginPath(); g.arc(X(m[0]),Z(m[2]),4,0,6.2832); g.fillStyle=css("--meas"); g.fill();
+}
+
+function frame(){ updateView(); drawTop(); drawSide(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# ===== 공유하지 않는 작업 폴더 =====
+plan/
+platform/
+rt/
+
+# ===== 파이썬 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 가상환경 (setup_venv.sh 로 각자 만든다. requirements*.txt 만 공유)
+.venv/
+venv/
+env/
+
+# ===== 생성물 =====
+*.log
+# 실행하면서 생기는 기록. 보고서에 넣을 측정 결과는 따로 골라서 커밋한다.
+control/*.csv
+control/*.json
+trace.json
+
+# ===== OS / 에디터 =====
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/

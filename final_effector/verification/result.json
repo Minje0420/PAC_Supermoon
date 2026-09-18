@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "links": 29,
+  "joints": 28,
+  "referenced_mesh_files": 32,
+  "closing_samples": 101,
+  "opening_samples": 101,
+  "all_original_urdf_content_preserved_except_one_mesh_path": true,
+  "all_original_packaged_assets_preserved": true,
+  "original_link_transforms_equal_at_all_samples": true,
+  "holder_stationary_relative_to_root": true,
+  "symmetric_monotonic_finger_motion": true,
+  "hardware_or_contact_simulation_tested": false,
+  "finger_frame_separation_is_not_contact_gap": true,
+  "samples": [
+    {
+      "gripper_rad": 0.0,
+      "slider_1_m": 0.0,
+      "slider_2_m": 0.0,
+      "finger_frame_x_separation_m": 0.1181502054115253
+    },
+    {
+      "gripper_rad": 2.6179938779914944,
+      "slider_1_m": -0.01884955592153876,
+      "slider_2_m": -0.01884955592153876,
+      "finger_frame_x_separation_m": 0.08045109356876845
+    },
+    {
+      "gripper_rad": 5.235987755982989,
+      "slider_1_m": -0.03769911184307752,
+      "slider_2_m": -0.03769911184307752,
+      "finger_frame_x_separation_m": 0.042751981726011634
+    }
+  ]
+}

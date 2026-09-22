@@ -183,6 +183,7 @@ def example_caps_json() -> str:
   "dof": 6,
   "control_mode": "pose",
   "supports_force": false,
+  "orientation": "yaw_only",
   "v_max": 0.15,
   "a_max": 1.5,
   "w_max": 1.5,

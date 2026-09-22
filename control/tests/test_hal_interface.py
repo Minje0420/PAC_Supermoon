@@ -165,3 +165,46 @@ def test_sim_hal_declares_capabilities():
     caps = SimHal(Pose(), SimParams()).capabilities()
     assert caps.control_mode == "pose" and caps.eef_type == "binary"
     assert caps.supports_force is False
+
+
+def test_yaw_only_robot_drops_small_tilt_and_rejects_large_tilt():
+    """5축 로봇(yaw_only): 못 맞추는 회전 성분 중 잡음 수준은 걷어내고, 큰 것은 거부한다."""
+    from control_layer.protocol.messages import ActionChunk, AnchorMode
+
+    loop, clock = build(FakeHal(RobotCapabilities(orientation="yaw_only")))
+    assert loop.validator.orientation == "yaw_only"
+    assert "orientation_limited:yaw_only" in loop.events
+    now = clock.wait_next()
+    loop.tick(now)
+
+    def chunk(seq, wx):
+        steps = np.zeros((5, 6))
+        steps[:, 0] = 0.001
+        steps[:, 3] = wx       # 로봇이 못 맞추는 기울기
+        steps[:, 5] = 0.01     # yaw 는 그대로 통과
+        return ActionChunk(seq_id=seq, t_obs_ns=now, anchor_mode=AnchorMode.OBS_POSE, policy_id=1,
+                           dt_ns=33_000_000, steps=steps, eef=np.ones(5, dtype=np.uint8))
+
+    small = chunk(1, 0.002)
+    loop.ingest.inject(small, t_recv_ns=now)
+    got = loop.ingest.poll()
+    assert got is not None
+    assert np.all(got.steps[:, 3:5] == 0.0) and np.all(got.steps[:, 5] == 0.01)
+    assert loop.validator.n_rot_projected == 1
+
+    loop.ingest.inject(chunk(2, 0.03), t_recv_ns=now)
+    assert loop.ingest.poll() is None
+    assert loop.ingest.stats.rejected.get("rot_axis_unsupported") == 1
+
+
+def test_full_orientation_robot_keeps_rotation():
+    from control_layer.protocol.messages import ActionChunk, AnchorMode
+
+    loop, clock = build(FakeHal(RobotCapabilities(orientation="full")))
+    now = clock.wait_next()
+    steps = np.zeros((5, 6))
+    steps[:, 3] = 0.03
+    loop.ingest.inject(ActionChunk(seq_id=1, t_obs_ns=now, anchor_mode=AnchorMode.OBS_POSE, policy_id=1,
+                                   dt_ns=33_000_000, steps=steps, eef=np.ones(5, dtype=np.uint8)), t_recv_ns=now)
+    got = loop.ingest.poll()
+    assert got is not None and np.all(got.steps[:, 3] == 0.03)

@@ -56,6 +56,35 @@ class ChunkValidator:
         # 명령이 목표를 못 따라가면서 블렌딩 오프셋이 쌓여 진동한다 (wind-up).
         self.v_max = v_max
         self.w_max = w_max
+        # 로봇이 맞출 수 있는 자세 자유도 (RobotCapabilities.orientation). apply_capabilities 가 채운다.
+        self.orientation = "full"
+        # 로봇이 못 맞추는 회전 성분이 스텝당 이보다 작으면 0 으로 버리고, 크면 청크를 거부한다.
+        # 학습 모델 출력에는 작은 잡음이 늘 섞이므로 '정확히 0' 을 요구하면 전부 거부된다.
+        self.rot_drop_tol = 0.01  # [rad/step]
+        self.n_rot_projected = 0
+
+    # ------------------------------------------------------------------
+    def project_rotation(self, chunk: ActionChunk) -> Verdict:
+        """로봇이 못 맞추는 회전 성분을 청크에서 걷어낸다 (수신 스레드, check_chunk 전에).
+
+        yaw_only      : ωx, ωy 를 버린다 (툴 축은 HAL 이 수직으로 유지)
+        position_only : ω 전부를 버린다
+        버릴 양이 rot_drop_tol 보다 크면 AI 가 실제로 그 회전을 원한 것이므로 조용히 버리지 않고 거부한다.
+        """
+        if self.orientation == "full" or chunk.n_steps <= 0 or chunk.steps.shape[1] != 6:
+            return OK
+        axes = slice(3, 5) if self.orientation == "yaw_only" else slice(3, 6)
+        drop = chunk.steps[:, axes]
+        if not np.all(np.isfinite(drop)):
+            return OK  # NaN 은 check_chunk 가 잡는다
+        if float(np.abs(drop).max(initial=0.0)) > self.rot_drop_tol:
+            v = Verdict(False, "rot_axis_unsupported")
+            self.stats.note(v)
+            return v
+        if np.any(drop != 0.0):
+            chunk.steps[:, axes] = 0.0
+            self.n_rot_projected += 1
+        return OK
 
     # ------------------------------------------------------------------
     def check_chunk(self, chunk: ActionChunk, now_ns: int, policy: ChunkPolicy) -> Verdict:

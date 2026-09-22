@@ -11,6 +11,9 @@
   "control_mode": "pose",
   "supports_force": false,
 
+  "_orientation": "5축이라 6D 자세는 못 맞춘다. 툴 축을 수직으로 두고 yaw 만 맞춘다 (full | yaw_only | position_only)",
+  "orientation": "yaw_only",
+
   "_limits": "월드 좌표계 기준 EEF 운동 한계",
   "v_max": 0.15,
   "a_max": 1.5,

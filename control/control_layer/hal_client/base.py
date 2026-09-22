@@ -61,6 +61,11 @@ class RobotCapabilities:
     dof: int = 0
     control_mode: str = "pose"  # 제어 계층이 내보내는 형식. 지금은 pose 만 지원한다.
     supports_force: bool = False  # RobotState.wrench 가 의미 있는 값인가
+    # 맞출 수 있는 자세 자유도
+    #   full          : 6D 전부 (6축 이상)
+    #   yaw_only      : 툴 축을 수직(아래)으로 고정하고 수직축 회전(yaw)만 자유 (SO-101 같은 5축 + 도포 작업)
+    #   position_only : 자세는 맞추지 않는다
+    orientation: str = "full"
     # --- 운동 한계 ---
     v_max: float = 0.30  # [m/s]
     a_max: float = 3.0  # [m/s^2]
@@ -95,7 +100,7 @@ class RobotCapabilities:
 
     def summary(self) -> str:
         return (f"{self.name} (DOF {self.dof}, {self.control_mode}, "
-                f"force {'O' if self.supports_force else 'X'}, "
+                f"force {'O' if self.supports_force else 'X'}, 자세 {self.orientation}, "
                 f"v<={self.v_max} m/s, w<={self.w_max} rad/s, "
                 f"주기 {self.control_period_ns/1e6:.2f} ms)")
 

@@ -44,7 +44,7 @@ control/
 │   │   └── admittance.py      접촉력 흡수 (힘 추정 없으면 통과)
 │   ├── hal_client/        통신 HAL 계층과의 경계  → docs/HAL_INTERFACE.md
 │   │   ├── base.py            HalClient 인터페이스 + RobotState / RobotCapabilities
-│   │   ├── template_hal.py    새 로봇을 붙일 때 복사해서 쓰는 스텁 (TODO 3개)
+│   │   ├── template_hal.py    새 로봇 스텁 (Python, 시뮬·검증용. 실로봇은 cpp/.../threaded_hal.hpp)
 │   │   └── sim_hal.py         가짜 로봇 (추종 지연 + 노이즈)
 │   ├── loop/
 │   │   ├── rt_loop.py         ★ 1 kHz 메인 루프 (모든 블록 조립)
@@ -55,12 +55,21 @@ control/
 ├── config/
 │   ├── chunk_policy.json      task 별 정책 테이블
 │   └── robot/example_so101.json  로봇 사양 예시 (HAL 이 읽어 capabilities 로 돌려준다)
-├── docs/HAL_INTERFACE.md      HAL 구현자용 규약 문서
+├── cpp/                       ★ 빠른 경로 C++ 포팅 (P1: 알고리즘 + 골든 테스트) → docs/CPP_FAST_PATH.md
+│   ├── include/ctl/           control_layer 와 같은 폴더 구조 (geometry / trajectory / signal / ...)
+│   ├── src/                   track / blender / player / fast_loop
+│   ├── tests/                 단위 · 골든(Python 대조) · 무할당
+│   └── run_tests.sh
+├── docs/
+│   ├── HAL_INTERFACE.md       HAL 구현자용 규약 문서
+│   ├── CPP_FAST_PATH.md       C++ 포팅 범위 · 공유메모리 규약 · 진행 상황
+│   └── PRESENTATION_NUMBERS.md 발표용 수치와 표현 (측정 조건 포함)
 ├── tools/
 │   ├── fake_ai_node.py        가짜 AI (지연 + 지터 + 누락)
 │   ├── run_sim.py             전체 파이프라인 시뮬레이션
-│   └── demo_scenario.py       전환 보간 알고리즘 데모
-└── tests/                     27 개
+│   ├── demo_scenario.py       전환 보간 알고리즘 데모
+│   └── export_golden.py       C++ 골든 테스트용 기준 데이터 생성
+└── tests/                     45 개
 ```
 
 ## 데이터 흐름
@@ -289,11 +298,18 @@ cd control
 | disconnect | none | 0.1 µs | 84 µs | 100 % | 214 µs | 97 ms | 117 ms | 61 % |
 | normal | **thread-py** | 25423 µs | 61564 µs | **2.4 %** | 26416 µs | 106 ms | 122 ms | 96 % |
 | normal | **process** | 0.1 µs | 5000 µs | **99.4 %** | 286 µs | 100 ms | 127 ms | 98 % |
+| normal | thread-np (추가 측정) | 0.0 µs | 793 µs | 99.1 % | 346 µs | 100 ms | 126 ms | 98 % |
 
-마지막 두 줄이 미션 필수 고려사항("AI 추론 연산이 실시간 제어 루프의 주기 유지에 영향을
-주지 않도록 실행환경을 분리해야 함")에 대한 근거다. 같은 프로세스의 파이썬 스레드에서
-연산하면 GIL 경쟁으로 주기가 무너지고(목표 이내 2.4 %), 별도 프로세스로 분리하면
-같은 CPU 부하에서도 99.4 % 를 유지한다.
+아래 세 줄이 미션 필수 고려사항("AI 추론 연산이 실시간 제어 루프의 주기 유지에 영향을
+주지 않도록 실행환경을 분리해야 함")에 대한 근거다. 해석에 주의할 점이 있다.
+
+- 무너지는 원인은 **연산량이 아니라 GIL 경합**이다. 같은 numpy 부하(GIL 을 놓는 연산)는
+  스레드에서 돌려도 99.1 %, 프로세스로 분리해도 99.3~99.4 % 로 거의 같다(32코어라 CPU 여유가 크다).
+  순수 파이썬 코드가 GIL 을 잡은 채 같은 프로세스에서 돌 때만 2 % 대로 떨어진다.
+- 실제 AI 추론도 전처리·후처리·어댑터는 파이썬이 GIL 을 잡고 돈다. 그래서 결론은 같다:
+  **AI 는 별도 프로세스로 분리한다.** 다만 "부하가 크면 무너진다"가 아니라
+  "같은 인터프리터를 공유하면 무너진다"가 정확한 설명이다.
+- 코어 격리(isolcpus)나 코어 수가 적은 환경에서는 CPU 경합도 커지므로 다시 측정해야 한다.
 
 `disconnect` 의 정상시간 61 % 는 고장이 아니라 설계대로다. AI 가 끊긴 뒤 나머지 시간은
 DRAINING → HOLDING → FAULT 로 안전하게 대기한 시간이다.
@@ -340,13 +356,38 @@ hal.send_target(now_ns, pose, eef)           # 매 틱. 월드 절대 목표 pos
 - `ok=False` 가 연속 3회거나 측정 시각이 50 ms 동안 멈추면 FAULT → 정지·펌프 OFF.
   이때도 명령 송신은 계속된다(마지막 값 유지). 복귀는 `loop.resume(now_ns)`.
 
-새 로봇을 붙이려면 `hal_client/template_hal.py` 를 복사해 TODO 3개(연결/읽기/쓰기)를 채운다.
+실제 로봇 HAL 은 1 kHz 루프와 **같은 프로세스 안의 C++** 로 붙는다. `cpp/include/ctl/hal/threaded_hal.hpp` 를
+상속해 TODO 3개(연결/읽기/쓰기)를 채운다. Python `hal_client/template_hal.py` 는 같은 규약의 시뮬·검증용이다.
+
+- 안전 분담: 제어 계층 = EE 궤적 품질(감속·정지·펌프 OFF·EE 속도 한계), HAL = 관절 공간 보호.
+  HAL 안의 리미터는 선언한 사양보다 넉넉하게 둔다.
+- 5축 로봇은 `orientation: "yaw_only"` 로 선언한다. AI 청크의 x·y 축 회전은 수신 단계에서 걷어낸다.
+
 자세한 규약은 **[docs/HAL_INTERFACE.md](docs/HAL_INTERFACE.md)**.
+
+## C++ 빠른 경로 (`cpp/`)
+
+1 kHz 로 도는 부분(재생·블렌딩·필터·리미터·상태기계·HAL 호출)을 C++ 로 옮기는 중이다.
+범위와 단계는 **[docs/CPP_FAST_PATH.md](docs/CPP_FAST_PATH.md)**. 지금은 **P1(알고리즘 포팅 + 동등성 검증)** 까지 끝났다.
+
+```bash
+./cpp/run_tests.sh              # 골든 생성 -> 빌드 -> 테스트
+./cpp/run_tests.sh --no-export  # Python 을 안 바꿨으면 골든 재생성 생략
+```
+
+필요한 패키지: `cmake ninja-build g++ libgtest-dev nlohmann-json3-dev` (+ 위의 `.venv`).
+
+- **골든 테스트**: `tools/export_golden.py` 가 Python `ControlLoop` 를 6개 시나리오로 돌리며 틱마다
+  입력(측정 상태·채택된 궤적·지터·resume)과 출력(HAL 로 간 pose/eef·모드·epoch·블렌더 상태·클램프 횟수)을
+  기록하고, C++ `FastLoop` 에 같은 입력을 넣어 비교한다. 6개 시나리오 20,800 틱 **전부 차이 0**.
+- **무할당**: `tick()` 안에서 malloc 0 회 (malloc 을 가로채 센다).
+- 틱 계산 시간(참고, RT 설정 없음): C++ p50 0.3 µs / p99.9 0.4 µs. 같은 일을 Python 은 p50 123 µs / p99.9 717 µs.
 
 ## 남은 작업
 
-- [ ] 실로봇 HAL 클라이언트 (`template_hal.py` 를 복사해 SO-101 용 구현)
+- [ ] 실로봇 HAL (`cpp/include/ctl/hal/threaded_hal.hpp` 를 상속해 SO-101 용 구현, yaw_only IK 포함)
 - [ ] Admittance 의 힘 추정 (모터 전류 기반) — 지금은 `enabled=False` 로 통과
-- [ ] 1 kHz 루프 C++ 포팅 (파이썬은 규약/알고리즘 검증용)
+- [x] 1 kHz 루프 C++ 포팅 P1 — 알고리즘 + 골든 테스트 (`cpp/`)
+- [ ] C++ 포팅 P2 — 공유메모리로 Python 느린 경로와 연결, `run_live --fast cpp`
 - [ ] AI 계층 어댑터 (LeRobot 정책의 관절 출력 -> EEF delta 변환)
 - [ ] 카메라 타임스탬프 오프셋 캘리브레이션

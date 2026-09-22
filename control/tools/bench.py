@@ -11,6 +11,7 @@
 AI 연산 부하 모드 (미션 필수 고려사항: "AI 추론 연산이 제어 루프 주기에 영향을 주지 않도록
 실행환경을 분리해야 함" 을 실제 숫자로 보이기 위한 것)
     none        부하 없음 (기준선)
+    process-py  thread-py 와 똑같은 파이썬 연산을 별도 프로세스에서 -> 같은 부하로 분리 효과만 비교
     thread-py   같은 프로세스의 파이썬 스레드에서 연산  -> GIL 경쟁까지 겹친다 (최악)
     thread-np   같은 프로세스의 numpy 스레드           -> GIL 은 풀리고 CPU 만 경쟁
     process     별도 프로세스에서 numpy 연산            -> 권장 구성 (경쟁은 CPU 뿐)
@@ -58,7 +59,7 @@ CONDITIONS = {
     "lossy":      dict(infer_ms=100.0, jitter_ms=20.0, dropout=0.30, cut_at=0.0),
     "disconnect": dict(infer_ms=100.0, jitter_ms=20.0, dropout=0.0, cut_at=0.5),
 }
-LOADS = ("none", "thread-py", "thread-np", "process")
+LOADS = ("none", "thread-py", "thread-np", "process", "process-py")
 
 
 # ----------------------------------------------------------------------
@@ -78,6 +79,19 @@ def _burn_np(stop, n: int = 220) -> None:
     b = np.random.rand(n, n)
     while not stop.is_set():
         a = (a @ b) * 0.0 + np.random.rand(n, n)   # numpy 는 GIL 을 놓는다
+
+
+def _burn_proc_py() -> None:  # pragma: no cover - 별도 프로세스
+    """thread-py 와 똑같은 순수 파이썬 연산을 별도 프로세스에서. 같은 부하로 분리 효과만 비교한다."""
+    x = 0.0
+    try:
+        while True:
+            for i in range(200_000):
+                x += i * 0.5
+            if x > 1e18:
+                x = 0.0
+    except KeyboardInterrupt:
+        pass
 
 
 def _burn_proc(n: int = 220) -> None:  # pragma: no cover - 별도 프로세스
@@ -101,9 +115,10 @@ class Load:
     def start(self) -> None:
         if self.kind == "none":
             return
-        if self.kind == "process":
+        if self.kind in ("process", "process-py"):
+            target = _burn_proc_py if self.kind == "process-py" else _burn_proc
             for _ in range(self.workers):
-                p = mp.Process(target=_burn_proc, daemon=True)
+                p = mp.Process(target=target, daemon=True)
                 p.start()
                 self._procs.append(p)
             return

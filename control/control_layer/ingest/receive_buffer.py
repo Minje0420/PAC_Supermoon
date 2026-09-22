@@ -55,7 +55,9 @@ class ChunkReceiveBuffer:
             return
         chunk.t_recv_ns = t_recv_ns
         policy = self._policies.get(chunk.policy_id)
-        verdict = self.validator.check_chunk(chunk, t_recv_ns, policy)
+        verdict = self.validator.project_rotation(chunk)
+        if verdict.ok:
+            verdict = self.validator.check_chunk(chunk, t_recv_ns, policy)
         if not verdict.ok:
             self.stats.rejected[verdict.reason] = self.stats.rejected.get(verdict.reason, 0) + 1
             return

@@ -2,22 +2,44 @@
 
 제어 계층 ↔ 통신 HAL 계층의 경계 문서. HAL 을 구현하는 사람이 이 문서만 보고 시작할 수 있게 쓴다.
 
-코드 기준: `control_layer/hal_client/base.py`
-시작점: `control_layer/hal_client/template_hal.py` 를 복사해서 TODO 3개를 채운다.
-동작 예시: `control_layer/hal_client/sim_hal.py` (가짜 로봇, 전부 구현되어 있음)
+HAL 은 제어 계층의 1 kHz 루프와 **같은 RT 프로세스 안에서 C++ 로** 붙는다 (별도 프로세스 아님).
+Python 인터페이스는 같은 규약의 시뮬레이션·검증용이다.
+
+| | 실제 로봇 (C++) | 시뮬·검증 (Python) |
+|---|---|---|
+| 인터페이스 | `cpp/include/ctl/hal/hal.hpp` | `control_layer/hal_client/base.py` |
+| 시작점 (TODO 3개) | `cpp/include/ctl/hal/threaded_hal.hpp` 를 **상속** | `control_layer/hal_client/template_hal.py` 를 복사 |
+| 동작 예시 | `cpp/tests/test_units.cpp` 의 `FakeBusHal` | `control_layer/hal_client/sim_hal.py` |
+
+`platform/` 프로토타입의 Feetech 버스(`feetech_bus.cpp`), URDF 모델·FK·IK(`robot_model.cpp`) 를 가져다 쓸 수 있다.
 
 ---
 
 ## 1. 한눈에
 
-구현할 것은 세 개뿐이다.
+제어 계층이 부르는 것은 세 개뿐이다.
 
-```python
-class MyRobotHal(HalClient):
-    def capabilities(self) -> RobotCapabilities: ...   # 기동 시 1회
-    def read_state(self, now_ns: int) -> RobotState: ...  # 매 틱 (1 kHz)
-    def send_target(self, now_ns: int, pose: Pose, eef: int) -> None: ...  # 매 틱
+```cpp
+class HalClient {
+    virtual RobotCapabilities capabilities() const;                          // 기동 시 1회
+    virtual RobotState read_state(std::int64_t now_ns) noexcept = 0;         // 매 틱 (1 kHz)
+    virtual void send_target(std::int64_t now_ns, const Pose&, int eef) noexcept = 0;  // 매 틱
+};
 ```
+
+`ThreadedHal` 을 상속하면 위 셋은 이미 구현되어 있다 (최신값 슬롯 + I/O 스레드). 로봇마다 채울 것은 이 셋이다.
+
+```cpp
+class So101Hal : public ctl::ThreadedHal {
+protected:
+    bool connect(std::string& err) override;               // 비RT, 1회: 포트 열기, 서보 확인
+    bool poll_once(ctl::RobotState& out) override;          // I/O 스레드: 읽기 + FK + base→world
+    bool write_once(const ctl::Pose& target, int eef) override;  // I/O 스레드: world→base + IK + 전송
+};
+```
+
+버스가 제어 루프보다 느려도 된다 (SO-101 Feetech 버스 실측 약 800 Hz, `CPP_FAST_PATH.md` §9).
+I/O 스레드는 `capabilities().control_period_ns` 주기로 돌고, 1 kHz 루프는 최신값만 읽고 쓴다.
 
 ```
         제어 계층                                     HAL 계층 (당신)            로봇
@@ -41,6 +63,7 @@ world↔base 변환, IK/FK, EtherCAT·ROS 2 등 통신 방식 흡수는 전부 H
 | 자세 | `float64[4]` 쿼터니언 **(x, y, z, w) 순서**, 정규화됨 |
 | 시각 | `int64` ns, **`CLOCK_MONOTONIC`** (`time.monotonic_ns()`) |
 | EEF 신호 | `int` 0 또는 1 (펌프/그리퍼) |
+| 자세 자유도 | `capabilities().orientation` 이 정한다 (§3, §5) |
 | 호출 주기 | 1 kHz (기본). `send_target`, `read_state` 각각 매 틱 1회 |
 
 > 쿼터니언 순서에 주의. scipy 의 `Rotation.as_quat()` 과 같은 (x,y,z,w) 이다.
@@ -69,7 +92,14 @@ world↔base 변환, IK/FK, EtherCAT·ROS 2 등 통신 방식 흡수는 전부 H
 2. IK (로봇이 pose 명령을 직접 받으면 생략)
 3. 관절/직교 명령 전송, `eef` 를 IO 로 출력
 4. **IK 해가 없거나 특이점이면 조용히 무시하지 말 것.** `ok=False` + `note` 로 알린다.
-   제어 계층이 FAULT 로 안전하게 멈춘다.
+   제어 계층이 FAULT 로 안전하게 멈춘다. (`ThreadedHal` 에서는 `write_once` 가 false 를 돌려주면 된다)
+5. **자세는 선언한 자유도만큼만 따른다.**
+   - `full` : 목표 쿼터니언 그대로.
+   - `yaw_only` : 목표 쿼터니언에서 **수직축 회전(yaw)만** 뽑아 쓰고, 툴 축은 수직(아래)으로 유지한다.
+     5축 로봇(SO-101)이 도포 작업에서 쓰는 모드다. 위치 3 + 툴 축 수직 1 + yaw 1 = 5 자유도로 딱 맞는다.
+     제어 계층은 AI 청크에서 x·y 축 회전을 미리 걷어내므로(작으면 0 으로, 크면 거부) 목표의 기울기는
+     측정 잡음·블렌딩 수준으로 작다.
+   - `position_only` : 자세는 무시한다.
 
 ## 4. HAL → 제어 계층 : `read_state(now_ns) -> RobotState`
 
@@ -101,6 +131,7 @@ world↔base 변환, IK/FK, EtherCAT·ROS 2 등 통신 방식 흡수는 전부 H
 | `name`, `dof`, `urdf` | — | 표시·기록용 |
 | `control_mode` | `"pose"` | `pose` 외에는 경고를 남긴다 (현재 pose 만 지원) |
 | `supports_force` | `False` | False 면 **Admittance 보정이 자동으로 꺼진다** |
+| `orientation` | `"full"` | `yaw_only` / `position_only` 면 AI 청크의 해당 회전 성분을 수신 단계에서 걷어낸다 (스텝당 0.01 rad 초과면 청크 거부) |
 | `v_max`, `a_max`, `w_max`, `alpha_max` | 0.3 / 3.0 / 2.0 / 20.0 | 리미터와 **청크 검증 한계**가 이 값으로 조여진다 |
 | `workspace_min/max` | ±1 m | 정책의 작업공간과 **교집합**. 벗어나는 궤적은 받기 전에 거부 |
 | `control_period_ns` | 1 ms | 제어 주기보다 크면 경고를 남긴다 |
@@ -120,7 +151,7 @@ class MyRobotHal(HalClient):
 ```json
 {
   "name": "so101-leader", "dof": 6,
-  "control_mode": "pose", "supports_force": false,
+  "control_mode": "pose", "supports_force": false, "orientation": "yaw_only",
   "v_max": 0.15, "a_max": 1.5, "w_max": 1.5, "alpha_max": 10.0,
   "workspace_min": [-0.30, -0.30, 0.0],
   "workspace_max": [ 0.30,  0.30, 0.35],
@@ -132,7 +163,21 @@ class MyRobotHal(HalClient):
 
 모르는 키는 `extra` 에 담기므로 로봇별 항목을 자유롭게 더 넣어도 된다.
 
-## 6. 이상 처리
+## 6. 안전: 누가 무엇을 맡는가
+
+| 제어 계층 (EE 공간 궤적 품질) | HAL (관절 공간 보호, 마지막 안전망) |
+|---|---|
+| AI 지연·단절 시 감속 → 정지 → FAULT | 관절 위치 한계 |
+| 멈추면 펌프 OFF (`eef=0`) | 관절 속도·토크 한계, **측정 과속** 정지 |
+| **EE 속도·가속도 한계** (리미터) | 서보 에러·과전류·통신 단절 감지 → `ok=False` |
+| 청크 검증 (스텝·작업공간·간극) | IK 실패·특이점 → `ok=False` |
+
+**속도 한계는 제어 계층 한 곳에서 정한다.** HAL 은 `capabilities()` 로 로봇의 한계를 알려 주고,
+제어 계층이 그 안에서 궤적을 만든다. HAL 안에도 리미터를 둔다면 **선언한 값보다 넉넉하게** 잡는다.
+두 리미터가 다른 한계로 동시에 자르면 제어 계층의 재생기와 실제 명령이 어긋나 추종이 망가진다.
+HAL 리미터는 "정상 운전에서는 절대 걸리지 않는" 보호용이어야 하고, 걸렸다면 이상이므로 `note` 로 알린다.
+
+## 7. 이상 처리
 
 | 상황 | HAL 이 할 일 | 제어 계층의 반응 |
 |---|---|---|
@@ -148,7 +193,7 @@ FAULT 에서도 **명령 송신은 계속된다.** 마지막 pose 를 유지한 
 
 임계값은 `LoopConfig` 에서 조정한다: `hal_fault_after`, `hal_stale_after_ms`, `apply_capabilities`.
 
-## 7. 구현 체크리스트
+## 8. 구현 체크리스트
 
 - [ ] `read_state` / `send_target` 이 **블로킹하지 않는다** — 1 kHz 루프 안에서 직접 호출된다.
       I/O 는 별도 스레드에서 하고, 이 둘은 최신값 슬롯을 읽고 쓰기만 한다. (`template_hal.py` 의 뼈대가 그 구조다)
@@ -157,9 +202,25 @@ FAULT 에서도 **명령 송신은 계속된다.** 마지막 pose 를 유지한 
 - [ ] pose 가 월드 좌표계이고 쿼터니언이 (x,y,z,w) 정규화 상태다.
 - [ ] `capabilities()` 의 속도·작업공간이 **실제 로봇보다 크지 않다** (제어 계층이 그대로 믿는다).
 - [ ] 예외를 삼키지 않고 `ok=False` + `note` 로 올린다.
+- [ ] `orientation` 을 로봇에 맞게 선언했고, `yaw_only` 면 yaw 만 따르며 툴 축을 수직으로 유지한다.
+- [ ] HAL 안의 리미터가 있다면 `capabilities()` 에 선언한 한계보다 넉넉하다 (§6).
+- [ ] `RobotState.t_ns` 가 **버스에서 실제로 읽은 시각**이다 (I/O 스레드에서 읽은 순간).
 - [ ] `close()` 에서 스레드와 자원을 정리한다.
 
-## 8. 붙여보기
+## 9. 붙여보기
+
+C++ (실제 로봇):
+
+```cpp
+So101Hal hal(caps);                    // caps: config/robot/*.json 에서 읽은 RobotCapabilities
+std::string err;
+if (!hal.start(err)) { /* 연결 실패 */ }  // connect + 첫 읽기 + I/O 스레드
+ctl::FastConfig cfg;
+ctl::apply_capabilities(cfg, hal.capabilities());
+ctl::FastLoop loop(hal, cfg);          // 1 kHz 루프 (P2 에서 RT 스레드 + 공유메모리 연결)
+```
+
+Python (시뮬·검증):
 
 ```python
 from control_layer.loop.rt_loop import ControlLoop, LoopConfig
@@ -175,12 +236,11 @@ loop = ControlLoop(hal, ingest, policies, LoopConfig(period_ns=1_000_000))
 테스트는 `tests/test_hal_interface.py` 를 참고한다. `FakeHal` 처럼 상태를 조작하는
 가짜 HAL 을 만들면 실로봇 없이 이상 처리까지 검증할 수 있다.
 
-## 9. 아직 정해지지 않은 것
+## 10. 아직 정해지지 않은 것
 
-- **프로세스 분리 시의 전송 규약.** 지금 `HalClient` 는 in-process 파이썬 인터페이스다.
-  HAL 을 ROS 2 노드나 별도 프로세스로 만든다면 위 필드(t_ns, p[3], q[4], eef)를 실을
-  메시지를 정해야 한다. AI 쪽처럼 고정 크기 바이너리로 간다면
-  `protocol/chunk_codec.py` 와 같은 방식을 그대로 쓰면 된다.
+- **펌프 신호 출력 방식.** 그리퍼 서보 채널로 낼지 별도 IO 로 낼지 (CPP_FAST_PATH.md §9-4).
+- **서보 버스 운용 주기.** 읽기·쓰기 모두 500 Hz 로 할지, 쓰기 1 kHz + 읽기 500 Hz 로 번갈아 할지 (§9-5).
+- **사양 json 읽기 (C++).** 지금 C++ `RobotCapabilities` 는 구조체만 있다. json 로더는 P2 의 실행 파일에서 만든다.
 - **관절 공간 명령.** 현재 `control_mode` 는 `pose` 만 지원한다. 관절 직접 제어가 필요하면
   제어 계층에 관절 경로를 추가해야 한다 (지금은 EEF pose 만 다룬다).
 - **다중 로봇.** HAL 인스턴스 1개 = 로봇 1대 기준이다.

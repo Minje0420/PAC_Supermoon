@@ -178,6 +178,10 @@ class ControlLoop:
         for pol in self.policies.policies.values():
             pol.workspace_min = tuple(np.maximum(np.asarray(pol.workspace_min, float), lo))
             pol.workspace_max = tuple(np.minimum(np.asarray(pol.workspace_max, float), hi))
+        # 로봇이 못 맞추는 회전 성분은 수신 단계에서 걷어낸다 (5축 로봇 등)
+        self.validator.orientation = caps.orientation
+        if caps.orientation != "full":
+            self._event(f"orientation_limited:{caps.orientation}")
         # 힘 추정이 없으면 Admittance 는 켤 수 없다
         if not caps.supports_force and self.admittance.p.enabled:
             self.admittance.p.enabled = False
@@ -246,7 +250,6 @@ class ControlLoop:
         self.latency.push(chunk.t_obs_ns, chunk.t_recv_ns or now_ns)
         self.metrics.note_chunk_arrival(chunk.t_obs_ns, chunk.t_recv_ns or now_ns)
         policy = self.policies.get(chunk.policy_id)
-        self.active_policy_id = chunk.policy_id
 
         res = self.anchor.resolve(chunk, now_ns, policy, self.mode.epoch, self.player.cmd_pose)
         if not res.ok or res.pose is None:
@@ -263,6 +266,8 @@ class ControlLoop:
         self.blender.max_corr_speed = policy.max_corr_speed
         self.blender.max_corr_ang_speed = policy.max_corr_ang_speed
 
+        # 채택된 청크의 정책만 현재 정책이 된다 (거부된 청크가 safe_eef 를 바꾸면 안 된다)
+        self.active_policy_id = chunk.policy_id
         self.player.schedule(track, now_ns)
         if res.reanchored:
             self._event(f"reanchored:{res.reason}")

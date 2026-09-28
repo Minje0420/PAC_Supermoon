@@ -1,0 +1,4 @@
+# HAL 전용 환경 (제어 계층 .venv 와 따로 둔다)
+numpy
+scipy
+placo

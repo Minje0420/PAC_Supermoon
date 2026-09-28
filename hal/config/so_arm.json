@@ -1,0 +1,32 @@
+{
+  "_주의": "측정 전 초안. workspace 와 v_max 는 실기 확인 후 확정한다.",
+  "_출처": "workspace 는 tests/test_yaw_only_ik.py 의 작업공간 스캔 결과 (툴 수직 아래 기준)",
+
+  "name": "so-arm-gopro",
+  "dof": 5,
+  "control_mode": "pose",
+  "supports_force": false,
+
+  "_orientation": "5축이라 6D 자세 불가. 툴 축 수직 아래 + yaw 만 추종",
+  "orientation": "yaw_only",
+
+  "_limits": "월드(=로봇 base) 기준 EEF 운동 한계. 초기에는 아주 낮게 두고 올린다",
+  "v_max": 0.05,
+  "a_max": 0.5,
+  "w_max": 1.0,
+  "alpha_max": 5.0,
+
+  "_workspace": "툴 수직 아래로 닿는 영역. z 음수 = 로봇 바닥면보다 아래 (받침 필요)",
+  "workspace_min": [0.14, -0.14, -0.08],
+  "workspace_max": [0.26, 0.14, 0.00],
+
+  "_control_period_ns": "Feetech 버스 실측 기준. 읽기+쓰기 약 1.2 ms -> 우선 500 Hz",
+  "control_period_ns": 2000000,
+
+  "base_frame": "world",
+  "eef_type": "binary",
+  "urdf": "so_arm/so_arm_kinematic.urdf",
+
+  "_yaw_range_deg": "기준점 (0.20, 0, -0.06) 에서 측정. 자세에 따라 달라진다",
+  "yaw_range_deg": [-50, 180]
+}

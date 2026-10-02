@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "links": 29,
+  "joints": 28,
+  "referenced_mesh_files": 31,
+  "independent_joints": [
+    "wrist_roll",
+    "wrist_flex",
+    "elbow_flex",
+    "shoulder_lift",
+    "shoulder_pan",
+    "gripper"
+  ],
+  "all_previous_joint_axes_origins_limits_and_mimics_preserved": true,
+  "closed_finger_geometry_matches_new_CAD": true,
+  "only_jaw_assembly_changed": true,
+  "camera_holder_and_all_non_jaw_links_and_meshes_preserved": true,
+  "symmetric_monotonic_finger_motion": true,
+  "camera_holder_stationary": true,
+  "all_mesh_paths_self_contained_relative": true,
+  "closing_samples": 101,
+  "opening_samples": 101,
+  "finger_travel_each_mm": 37.69911184307752,
+  "finger_mesh_x_gap_mm_open_closed": [
+    75.60308057336528,
+    0.20485688785162165
+  ],
+  "hardware_or_contact_simulation_tested": false,
+  "mass_inertia_measured": false,
+  "samples": [
+    {
+      "gripper_rad": 0.0,
+      "slider_1_m": 0.0,
+      "slider_2_m": 0.0,
+      "finger_mesh_x_gap_m": 0.07560308057336527
+    },
+    {
+      "gripper_rad": 2.6179938779914944,
+      "slider_1_m": -0.01884955592153876,
+      "slider_2_m": -0.01884955592153876,
+      "finger_mesh_x_gap_m": 0.037903968730608445
+    },
+    {
+      "gripper_rad": 5.235987755982989,
+      "slider_1_m": -0.03769911184307752,
+      "slider_2_m": -0.03769911184307752,
+      "finger_mesh_x_gap_m": 0.00020485688785162165
+    }
+  ]
+}

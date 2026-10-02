@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "baseline_urdf_sha256": "bc6ad58d40add6ed28449e0d71b53adb3fe581f8a9110ec775ef7263231f0629",
+  "cad_urdf_sha256": "df98e758bcb06835a2fbc8accd63e2bdba040af3fb8858f4bbba449e614c83f5",
+  "urdf": "urdf/so_arm_with_gopro_final.urdf",
+  "baseline_joints": {
+    "wrist_roll": "<joint name=\"wrist_roll\" type=\"revolute\">\n    <origin xyz=\"5.55112e-17 -0.0611 0.0181\" rpy=\"1.5708 0.0486795 3.14159\" />\n    <parent link=\"wrist_link\" />\n    <child link=\"gripper_link\" />\n    <axis xyz=\"0 0 1\" />\n    <limit effort=\"10\" velocity=\"10\" lower=\"-2.74385\" upper=\"2.84121\" />\n  </joint>",
+    "wrist_flex": "<joint name=\"wrist_flex\" type=\"revolute\">\n    <origin xyz=\"-0.1349 0.0052 3.62355e-17\" rpy=\"4.02456e-15 8.67362e-16 -1.5708\" />\n    <parent link=\"lower_arm_link\" />\n    <child link=\"wrist_link\" />\n    <axis xyz=\"0 0 1\" />\n    <limit effort=\"10\" velocity=\"10\" lower=\"-1.65806\" upper=\"1.65806\" />\n  </joint>",
+    "elbow_flex": "<joint name=\"elbow_flex\" type=\"revolute\">\n    <origin xyz=\"-0.11257 -0.028 1.73763e-16\" rpy=\"-3.63608e-16 8.74301e-16 1.5708\" />\n    <parent link=\"upper_arm_link\" />\n    <child link=\"lower_arm_link\" />\n    <axis xyz=\"0 0 1\" />\n    <limit effort=\"10\" velocity=\"10\" lower=\"-1.69\" upper=\"1.69\" />\n  </joint>",
+    "shoulder_lift": "<joint name=\"shoulder_lift\" type=\"revolute\">\n    <origin xyz=\"-0.0303992 -0.0182778 -0.0542\" rpy=\"-1.5708 -1.5708 0\" />\n    <parent link=\"shoulder_link\" />\n    <child link=\"upper_arm_link\" />\n    <axis xyz=\"0 0 1\" />\n    <limit effort=\"10\" velocity=\"10\" lower=\"-1.74533\" upper=\"1.74533\" />\n  </joint>",
+    "shoulder_pan": "<joint name=\"shoulder_pan\" type=\"revolute\">\n    <origin xyz=\"0.0388353 -8.97657e-09 0.0624\" rpy=\"3.14159 4.18253e-17 -3.14159\" />\n    <parent link=\"base_link\" />\n    <child link=\"shoulder_link\" />\n    <axis xyz=\"0 0 1\" />\n    <limit effort=\"10\" velocity=\"10\" lower=\"-1.91986\" upper=\"1.91986\" />\n  </joint>",
+    "fastened_1": "<joint name=\"fastened_1\" type=\"fixed\">\n        <origin xyz=\"0 -0.00745 0.028575\" rpy=\"0 1.5708 -1.5708\" />\n        <axis xyz=\"-1 0 -4.33681e-16\" />\n        <parent link=\"rb9_01_062_030_gear_rack_m0_8_1\" />\n        <child link=\"rb9_01_062_020_clamp\" />\n    </joint>",
+    "fastened_2": "<joint name=\"fastened_2\" type=\"fixed\">\n        <origin xyz=\"6.93889e-18 -0.00225 0.028575\" rpy=\"0 -1.5708 -1.5708\" />\n        <axis xyz=\"1 0 0\" />\n        <parent link=\"rb9_01_062_030_gear_rack_m0_8\" />\n        <child link=\"rb9_01_062_020_clamp_1\" />\n    </joint>",
+    "fastened_3": "<joint name=\"fastened_3\" type=\"fixed\">\n        <origin xyz=\"-2.16163e-18 0.0228326 -0.0058\" rpy=\"1.5708 4.44089e-16 1.5708\" />\n        <axis xyz=\"0 1 0\" />\n        <parent link=\"rb9_01_062_010_main_frame_125_follower\" />\n        <child link=\"sg_ziji_15_sts3215_servo\" />\n    </joint>",
+    "fastened_4": "<joint name=\"fastened_4\" type=\"fixed\">\n        <origin xyz=\"-0.008 0.02 0.00550418\" rpy=\"-1.5708 9.02056e-17 -3.14159\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rb9_01_062_020_clamp\" />\n        <child link=\"soft_gripper_finger\" />\n    </joint>",
+    "fastened_5": "<joint name=\"fastened_5\" type=\"fixed\">\n        <origin xyz=\"0.008 0.02 -0.0114958\" rpy=\"1.5708 2.94903e-16 -2.60209e-16\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rb9_01_062_020_clamp_1\" />\n        <child link=\"soft_gripper_finger_1\" />\n    </joint>",
+    "fastened_6": "<joint name=\"fastened_6\" type=\"fixed\">\n        <origin xyz=\"0.0297031 0.0026 -4.99313e-16\" rpy=\"0 1.5708 -1.83187e-15\" />\n        <axis xyz=\"-1 0 0\" />\n        <parent link=\"xg_ziji_16_sts3215_servo\" />\n        <child link=\"rb9_01_062_070_camera_holder_follower___camera\" />\n    </joint>",
+    "fastened_7": "<joint name=\"fastened_7\" type=\"fixed\">\n        <origin xyz=\"-1.2326e-32 0 0\" rpy=\"-1.5708 5.38458e-15 -1.5708\" />\n        <axis xyz=\"-0 1 -0\" />\n        <parent link=\"root\" />\n        <child link=\"xg_ziji_16_sts3215_servo\" />\n    </joint>",
+    "group_1_fastened_joint": "<joint name=\"group_1_fastened_joint\" type=\"fixed\">\n        <origin xyz=\"-7.63278e-17 0.0302669 -0.0194914\" rpy=\"-3.14159 -2.45182e-17 -1.22608e-15\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n_1\" />\n        <child link=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n\" />\n    </joint>",
+    "group_1_fastened_joint_1": "<joint name=\"group_1_fastened_joint_1\" type=\"fixed\">\n        <origin xyz=\"4.85723e-17 -0.0206998 9.84029e-05\" rpy=\"-6.53347e-31 0 0\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_1\" />\n        <child link=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_2\" />\n    </joint>",
+    "group_1_fastened_joint_2": "<joint name=\"group_1_fastened_joint_2\" type=\"fixed\">\n        <origin xyz=\"6.245e-17 9.74521e-05 0.0204998\" rpy=\"-6.53347e-31 0 0\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n\" />\n        <child link=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_1\" />\n    </joint>",
+    "group_1_fastened_joint_3": "<joint name=\"group_1_fastened_joint_3\" type=\"fixed\">\n        <origin xyz=\"-1.12324e-15 -0.00022607 0.0074692\" rpy=\"-0.998661 -1.26959 -1.5708\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rod_d6_125_1\" />\n        <child link=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n_1\" />\n    </joint>",
+    "group_1_fastened_joint_4": "<joint name=\"group_1_fastened_joint_4\" type=\"fixed\">\n        <origin xyz=\"0.0155285 2.08167e-17 -0.0324787\" rpy=\"-3.14159 7.35523e-15 3.14159\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"bearing_mf106_10\u04356\u04353_1\" />\n        <child link=\"bearing_mf106_10\u04356\u04353\" />\n    </joint>",
+    "group_1_fastened_joint_5": "<joint name=\"group_1_fastened_joint_5\" type=\"fixed\">\n        <origin xyz=\"0.00450261 -0.0049 0.0143453\" rpy=\"2.02153 -8.88178e-16 -1.5708\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"bearing_mf106_10\u04356\u04353\" />\n        <child link=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n\" />\n    </joint>",
+    "group_1_fastened_joint_6": "<joint name=\"group_1_fastened_joint_6\" type=\"fixed\">\n        <origin xyz=\"0.0028 0.0302669 -0.0194914\" rpy=\"3.14159 0.552677 -1.5708\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n\" />\n        <child link=\"bearing_mf106_10\u04356\u04353_1\" />\n    </joint>",
+    "group_1_fastened_joint_7": "<joint name=\"group_1_fastened_joint_7\" type=\"fixed\">\n        <origin xyz=\"1.32361e-15 0.016 0.011\" rpy=\"0.301205 -5.70571e-17 3.75717e-16\" />\n        <axis xyz=\"-0 -0 -1\" />\n        <parent link=\"rb9_01_062_010_main_frame_125_follower\" />\n        <child link=\"rod_d6_125\" />\n    </joint>",
+    "group_1_fastened_joint_8": "<joint name=\"group_1_fastened_joint_8\" type=\"fixed\">\n        <origin xyz=\"1.27167e-15 -0.016 0.011\" rpy=\"2.84039 -7.30925e-16 3.4561e-16\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rb9_01_062_010_main_frame_125_follower\" />\n        <child link=\"rod_d6_125_1\" />\n    </joint>",
+    "hanging_node_to_root_joint": "<joint name=\"hanging_node_to_root_joint\" type=\"fixed\">\n        <origin xyz=\"2.07734e-06 2.07734e-06 -0.0402\" rpy=\"0 -1.5708 1.55258\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"root\" />\n        <child link=\"pan_head_cross_recess_screw_din_din_en_iso_7045___m3_x_4___z___4n\" />\n    </joint>",
+    "hanging_node_to_root_joint_1": "<joint name=\"hanging_node_to_root_joint_1\" type=\"fixed\">\n        <origin xyz=\"2.07734e-06 0.000334665 -0.04135\" rpy=\"-3.14159 -4.23619e-15 -6.44623e-14\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"root\" />\n        <child link=\"rb9_01_062_010_main_frame_125_follower\" />\n    </joint>",
+    "gripper": "<joint name=\"gripper\" type=\"revolute\">\n        <origin xyz=\"-0.00147463 -9.69429e-19 -9.31736e-19\" rpy=\"1.36523e-15 -2.30137e-15 -3.14159\" />\n        <axis xyz=\"-1 0 0\" />\n        <parent link=\"pan_head_cross_recess_screw_din_din_en_iso_7045___m3_x_4___z___4n\" />\n        <child link=\"rb9_01_062_040_gear_for_gripper_iso___spur_gear_0_8m_18t_20pa_5fw____s18b10h8l6_0s1\" />\n        <limit effort=\"10\" velocity=\"10\" lower=\"0\" upper=\"5.235987755982989\" />\n    </joint>",
+    "slider_1": "<joint name=\"slider_1\" type=\"prismatic\">\n        <origin xyz=\"0.0225 -0.013 -0.002\" rpy=\"0 -1.5708 3.14159\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rb9_01_062_010_main_frame_125_follower\" />\n        <child link=\"rb9_01_062_030_gear_rack_m0_8\" />\n        <limit effort=\"1\" velocity=\"1\" lower=\"-0.03769911184307752\" upper=\"0\" />\n        <mimic joint=\"gripper\" multiplier=\"-0.0072\" offset=\"0\" />\n    </joint>",
+    "slider_2": "<joint name=\"slider_2\" type=\"prismatic\">\n        <origin xyz=\"-0.0225 0.014 -0.002\" rpy=\"0 -1.5708 8.8124e-16\" />\n        <axis xyz=\"0 0 1\" />\n        <parent link=\"rb9_01_062_010_main_frame_125_follower\" />\n        <child link=\"rb9_01_062_030_gear_rack_m0_8_1\" />\n        <limit effort=\"1\" velocity=\"1\" lower=\"-0.03769911184307752\" upper=\"0\" />\n        <mimic joint=\"gripper\" multiplier=\"-0.0072\" offset=\"0\" />\n    </joint>",
+    "wrist_to_new_gripper": "<joint name=\"wrist_to_new_gripper\" type=\"fixed\"><origin xyz=\"0.000000 0.000000 -0.010000\" rpy=\"0 0 1.5707963\" /><parent link=\"gripper_link\" /><child link=\"root\" /></joint>",
+    "root_to_tcp": "<joint name=\"root_to_tcp\" type=\"fixed\"><parent link=\"root\" /><child link=\"tcp_link\" /><origin xyz=\"0 0 -0.14\" rpy=\"0 0 0\" /></joint>"
+  },
+  "baseline_unchanged_links": {
+    "base_link": "<link name=\"base_link\">\n    <inertial>\n      <origin xyz=\"0.0137179 -5.19711e-05 0.0334843\" rpy=\"0 0 0\" />\n      <mass value=\"0.147\" />\n      <inertia ixx=\"0.000114686\" ixy=\"-4.59787e-07\" ixz=\"4.97151e-06\" iyy=\"0.000136117\" iyz=\"9.75275e-08\" izz=\"0.000130364\" />\n    </inertial>\n    \n    <visual>\n      <origin xyz=\"-0.00636471 -9.94414e-05 -0.0024\" rpy=\"1.5708 -1.67685e-15 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/base_motor_holder_so101_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.00636471 -9.94414e-05 -0.0024\" rpy=\"1.5708 -1.67685e-15 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/base_motor_holder_so101_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.00636471 -8.97657e-09 -0.0024\" rpy=\"1.5708 -2.78073e-29 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/base_so101_v2.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.00636471 -8.97657e-09 -0.0024\" rpy=\"1.5708 -2.78073e-29 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/base_so101_v2.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"0.0263353 -8.97657e-09 0.0437\" rpy=\"-8.21148e-16 7.84513e-18 1.249e-15\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n      <material name=\"sts3215\" />\n    </visual>\n    <collision>\n      <origin xyz=\"0.0263353 -8.97657e-09 0.0437\" rpy=\"-8.21148e-16 7.84513e-18 1.249e-15\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.0309827 -0.000199441 0.0474\" rpy=\"1.5708 -1.35493e-14 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/waveshare_mounting_plate_so101_v2.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.0309827 -0.000199441 0.0474\" rpy=\"1.5708 -1.35493e-14 1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/waveshare_mounting_plate_so101_v2.stl\" />\n      </geometry>\n    </collision>\n  </link>",
+    "shoulder_link": "<link name=\"shoulder_link\">\n    <inertial>\n      <origin xyz=\"-0.0307604 -1.66727e-05 -0.0252713\" rpy=\"0 0 0\" />\n      <mass value=\"0.100006\" />\n      <inertia ixx=\"8.3759e-05\" ixy=\"7.55525e-08\" ixz=\"-1.16342e-06\" iyy=\"8.10403e-05\" iyz=\"1.54663e-07\" izz=\"2.39783e-05\" />\n    </inertial>\n    \n    <visual>\n      <origin xyz=\"-0.0303992 0.000422241 -0.0417\" rpy=\"1.5708 1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n      <material name=\"sts3215\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.0303992 0.000422241 -0.0417\" rpy=\"1.5708 1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.0675992 -0.000177759 0.0158499\" rpy=\"1.5708 -1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/motor_holder_so101_base_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.0675992 -0.000177759 0.0158499\" rpy=\"1.5708 -1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/motor_holder_so101_base_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"0.0122008 2.22413e-05 0.0464\" rpy=\"-1.5708 2.35221e-33 0\" />\n      <geometry>\n        <mesh filename=\"assets/rotation_pitch_so101_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"0.0122008 2.22413e-05 0.0464\" rpy=\"-1.5708 2.35221e-33 0\" />\n      <geometry>\n        <mesh filename=\"assets/rotation_pitch_so101_v1.stl\" />\n      </geometry>\n    </collision>\n  </link>",
+    "upper_arm_link": "<link name=\"upper_arm_link\">\n    <inertial>\n      <origin xyz=\"-0.0898471 -0.00838224 0.0184089\" rpy=\"0 0 0\" />\n      <mass value=\"0.103\" />\n      <inertia ixx=\"4.08002e-05\" ixy=\"-1.97819e-05\" ixz=\"-4.03016e-08\" iyy=\"0.000147318\" iyz=\"8.97326e-09\" izz=\"0.000142487\" />\n    </inertial>\n    \n    <visual>\n      <origin xyz=\"-0.11257 -0.0155 0.0187\" rpy=\"-3.14159 -5.27356e-16 -1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n      <material name=\"sts3215\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.11257 -0.0155 0.0187\" rpy=\"-3.14159 -5.27356e-16 -1.5708\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.065085 0.012 0.0182\" rpy=\"3.14159 -0 -1.30911e-30\" />\n      <geometry>\n        <mesh filename=\"assets/upper_arm_so101_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.065085 0.012 0.0182\" rpy=\"3.14159 -0 -1.30911e-30\" />\n      <geometry>\n        <mesh filename=\"assets/upper_arm_so101_v1.stl\" />\n      </geometry>\n    </collision>\n  </link>",
+    "lower_arm_link": "<link name=\"lower_arm_link\">\n    <inertial>\n      <origin xyz=\"-0.0980701 0.00324376 0.0182831\" rpy=\"0 0 0\" />\n      <mass value=\"0.104\" />\n      <inertia ixx=\"2.87438e-05\" ixy=\"7.41152e-06\" ixz=\"1.26409e-06\" iyy=\"0.000159844\" iyz=\"-4.90188e-08\" izz=\"0.00014529\" />\n    </inertial>\n    \n    <visual>\n      <origin xyz=\"-0.0648499 -0.032 0.0182\" rpy=\"3.14159 -0 6.67202e-31\" />\n      <geometry>\n        <mesh filename=\"assets/under_arm_so101_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.0648499 -0.032 0.0182\" rpy=\"3.14159 -0 6.67202e-31\" />\n      <geometry>\n        <mesh filename=\"assets/under_arm_so101_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.0648499 -0.032 0.018\" rpy=\"-3.14159 -2.55351e-15 -1.83387e-30\" />\n      <geometry>\n        <mesh filename=\"assets/motor_holder_so101_wrist_v1.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.0648499 -0.032 0.018\" rpy=\"-3.14159 -2.55351e-15 -1.83387e-30\" />\n      <geometry>\n        <mesh filename=\"assets/motor_holder_so101_wrist_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"-0.1224 0.0052 0.0187\" rpy=\"-3.14159 -7.88861e-31 -3.14159\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n      <material name=\"sts3215\" />\n    </visual>\n    <collision>\n      <origin xyz=\"-0.1224 0.0052 0.0187\" rpy=\"-3.14159 -7.88861e-31 -3.14159\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_v1.stl\" />\n      </geometry>\n    </collision>\n  </link>",
+    "wrist_link": "<link name=\"wrist_link\">\n    <inertial>\n      <origin xyz=\"-0.000103312 -0.0386143 0.0281156\" rpy=\"0 0 0\" />\n      <mass value=\"0.079\" />\n      <inertia ixx=\"3.68263e-05\" ixy=\"1.7893e-08\" ixz=\"-5.28128e-08\" iyy=\"2.5391e-05\" iyz=\"3.6412e-06\" izz=\"2.1e-05\" />\n    </inertial>\n    \n    <visual>\n      <origin xyz=\"8.32667e-17 -0.0424 0.0306\" rpy=\"1.5708 1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_no_horn_v1.stl\" />\n      </geometry>\n      <material name=\"sts3215\" />\n    </visual>\n    <collision>\n      <origin xyz=\"8.32667e-17 -0.0424 0.0306\" rpy=\"1.5708 1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/sts3215_03a_no_horn_v1.stl\" />\n      </geometry>\n    </collision>\n    \n    <visual>\n      <origin xyz=\"0 -0.028 0.0181\" rpy=\"-1.5708 -1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/wrist_roll_pitch_so101_v2.stl\" />\n      </geometry>\n      <material name=\"3d_printed\" />\n    </visual>\n    <collision>\n      <origin xyz=\"0 -0.028 0.0181\" rpy=\"-1.5708 -1.5708 0\" />\n      <geometry>\n        <mesh filename=\"assets/wrist_roll_pitch_so101_v2.stl\" />\n      </geometry>\n    </collision>\n  </link>",
+    "gripper_link": "<link name=\"gripper_link\">\n    <inertial>\n      <origin xyz=\"0.000213627 0.000245138 -0.025187\" rpy=\"0 0 0\" />\n      <mass value=\"0.087\" />\n      <inertia ixx=\"2.75087e-05\" ixy=\"-3.35241e-07\" ixz=\"-5.7352e-06\" iyy=\"4.33657e-05\" iyz=\"-5.17847e-08\" izz=\"3.45059e-05\" />\n    </inertial>\n    \n    </link>",
+    "bearing_mf106_10\u04356\u04353": "<link name=\"bearing_mf106_10\u04356\u04353\">\n        <inertial>\n            <mass value=\"1.36785e-07\" />\n            <origin xyz=\"1.70702e-35 0.000102758 -1.99697e-19\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"1.32196e-12\" ixy=\"0\" ixz=\"0\" iyy=\"2.4679e-12\" iyz=\"0\" izz=\"1.32196e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/Bearing_MF106_10_6_3.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.776471_0.815686_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "bearing_mf106_10\u04356\u04353_1": "<link name=\"bearing_mf106_10\u04356\u04353_1\">\n        <inertial>\n            <mass value=\"1.36785e-07\" />\n            <origin xyz=\"1.70702e-35 0.000102758 -1.99697e-19\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"1.32196e-12\" ixy=\"0\" ixz=\"0\" iyy=\"2.4679e-12\" iyz=\"0\" izz=\"1.32196e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/Bearing_MF106_10_6_3.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.776471_0.815686_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n": "<link name=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n\">\n        <inertial>\n            <mass value=\"2.96792e-08\" />\n            <origin xyz=\"0.00344513 7.84141e-15 6.86468e-15\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"2.40975e-14\" ixy=\"0\" ixz=\"0\" iyy=\"1.96898e-13\" iyz=\"0\" izz=\"1.96898e-13\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/countersunk_flat_head_cross_recess_screw_din_DIN_EN_ISO_7046_1___M2_x_8___Z___8N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_1": "<link name=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_1\">\n        <inertial>\n            <mass value=\"2.96792e-08\" />\n            <origin xyz=\"0.00344513 7.84141e-15 6.86468e-15\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"2.40975e-14\" ixy=\"0\" ixz=\"0\" iyy=\"1.96898e-13\" iyz=\"0\" izz=\"1.96898e-13\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/countersunk_flat_head_cross_recess_screw_din_DIN_EN_ISO_7046_1___M2_x_8___Z___8N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_2": "<link name=\"countersunk_flat_head_cross_recess_screw_din_din_en_iso_7046_1___m2_x_8___z___8n_2\">\n        <inertial>\n            <mass value=\"2.96792e-08\" />\n            <origin xyz=\"0.00344513 7.84141e-15 6.86468e-15\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"2.40975e-14\" ixy=\"0\" ixz=\"0\" iyy=\"1.96898e-13\" iyz=\"0\" izz=\"1.96898e-13\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/countersunk_flat_head_cross_recess_screw_din_DIN_EN_ISO_7046_1___M2_x_8___Z___8N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "pan_head_cross_recess_screw_din_din_en_iso_7045___m3_x_4___z___4n": "<link name=\"pan_head_cross_recess_screw_din_din_en_iso_7045___m3_x_4___z___4n\">\n        <inertial>\n            <mass value=\"7.32233e-08\" />\n            <origin xyz=\"0.00258749 -8.81755e-13 2.38422e-12\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"2.07504e-13\" ixy=\"0\" ixz=\"0\" iyy=\"3.07766e-13\" iyz=\"0\" izz=\"3.07766e-13\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/pan_head_cross_recess_screw_din_DIN_EN_ISO_7045___M3_x_4___Z___4N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rb9_01_062_010_main_frame_125_follower": "<link name=\"rb9_01_062_010_main_frame_125_follower\">\n        <inertial>\n            <mass value=\"3.03503e-05\" />\n            <origin xyz=\"-1.52995e-05 0.00184747 -0.00159077\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"9.71761e-09\" ixy=\"2.99619e-12\" ixz=\"-1.08136e-12\" iyy=\"6.10168e-08\" iyz=\"1.44068e-10\" izz=\"6.87372e-08\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/RB9_01_062_010_Main_frame_125_follower.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rb9_01_062_030_gear_rack_m0_8": "<link name=\"rb9_01_062_030_gear_rack_m0_8\">\n        <inertial>\n            <mass value=\"1.47054e-06\" />\n            <origin xyz=\"0.0021218 -0.003546 0.00458749\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"4.65951e-10\" ixy=\"6.41409e-13\" ixz=\"-2.83589e-12\" iyy=\"4.62199e-10\" iyz=\"8.53653e-12\" izz=\"8.4002e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0.002 -0.00735 0.035575\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/RB9_01_062_030_Gear_rack_m0_8.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rb9_01_062_030_gear_rack_m0_8_1": "<link name=\"rb9_01_062_030_gear_rack_m0_8_1\">\n        <inertial>\n            <mass value=\"1.47054e-06\" />\n            <origin xyz=\"0.0021218 -0.003546 0.00458749\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"4.65951e-10\" ixy=\"6.41409e-13\" ixz=\"-2.83589e-12\" iyy=\"4.62199e-10\" iyz=\"8.53653e-12\" izz=\"8.4002e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0.002 -0.00735 0.035575\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/RB9_01_062_030_Gear_rack_m0_8.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rb9_01_062_040_gear_for_gripper_iso___spur_gear_0_8m_18t_20pa_5fw____s18b10h8l6_0s1": "<link name=\"rb9_01_062_040_gear_for_gripper_iso___spur_gear_0_8m_18t_20pa_5fw____s18b10h8l6_0s1\">\n        <inertial>\n            <mass value=\"1.29159e-06\" />\n            <origin xyz=\"-0.000594775 1.62954e-18 5.37215e-18\" rpy=\"-1.80556 0 0\" />\n            <inertia ixx=\"5.24087e-11\" ixy=\"0\" ixz=\"0\" iyy=\"3.37191e-11\" iyz=\"2.38262e-15\" izz=\"3.37285e-11\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"-0.00199944 0 0\" rpy=\"-1.80556 0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/RB9_01_062_040_Gear_for_gripper_ISO___Spur_gear_0_8M_18T_20PA_5FW____S18B10H8L6_0S1.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.498039_0.498039_0.498039_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rb9_01_062_070_camera_holder_follower___camera": "<link name=\"rb9_01_062_070_camera_holder_follower___camera\">\n        <inertial>\n            <mass value=\"1.43167e-05\" />\n            <origin xyz=\"0.0062403 -0.00768612 -0.0028302\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"7.21701e-09\" ixy=\"9.13535e-10\" ixz=\"-1.35913e-09\" iyy=\"7.95094e-09\" iyz=\"1.05123e-09\" izz=\"3.24792e-09\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"2.25514e-17 -0.0194003 -0.0279458\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/camera_holder_405_final_so101_aligned.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rod_d6_125": "<link name=\"rod_d6_125\">\n        <inertial>\n            <mass value=\"3.53429e-06\" />\n            <origin xyz=\"0 0 5.84726e-20\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"1.59043e-11\" ixy=\"0\" ixz=\"0\" iyy=\"4.60989e-09\" iyz=\"0\" izz=\"4.60989e-09\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/Rod_d6_125.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.898039_0.917647_0.929412_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "rod_d6_125_1": "<link name=\"rod_d6_125_1\">\n        <inertial>\n            <mass value=\"3.53429e-06\" />\n            <origin xyz=\"0 0 5.84726e-20\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"1.59043e-11\" ixy=\"0\" ixz=\"0\" iyy=\"4.60989e-09\" iyz=\"0\" izz=\"4.60989e-09\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/Rod_d6_125.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.898039_0.917647_0.929412_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "root": "<link name=\"root\">\n        <visual>\n            <origin xyz=\"0.00755 -0.01343 -0.0048\" rpy=\"3.14159 2.51188e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0050375033_______.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"-0.00245 -0.01335 -0.0046\" rpy=\"3.14159 2.49453e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0022035035.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_0.752941_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"-1.70391e-06 -0.0255017 -0.0282\" rpy=\"-1.5708 5.44009e-15 -1.5708\" />\n            <geometry>\n                <mesh filename=\"meshes/ZK_122_STS3215_Servo.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.501961_0.501961_0.501961_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"0.00745 -0.01335 -0.0046\" rpy=\"3.14159 2.49453e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0022035035.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_0.752941_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"0.0100021 2.07734e-06 -0.0108\" rpy=\"-1.5708 -6.21031e-16 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/Main_Wheel_STS3215_Servo.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.898039_0.917647_0.929412_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"0.00755 -0.01343 -0.0048\" rpy=\"3.14159 2.51188e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0050375033________1.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"0.00755 -0.01343 -0.0048\" rpy=\"3.14159 2.51188e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0050375033________2.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_0.000000_0.000000_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n        <visual>\n            <origin xyz=\"0.00755 -0.01343 -0.0048\" rpy=\"3.14159 2.51188e-15 3.14159\" />\n            <geometry>\n                <mesh filename=\"meshes/_0050375033________3.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"1.000000_1.000000_1.000000_0.000000_0.000000\">\n                <texture />\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "sg_ziji_15_sts3215_servo": "<link name=\"sg_ziji_15_sts3215_servo\">\n        <inertial>\n            <mass value=\"3.21638e-06\" />\n            <origin xyz=\"-0.00736995 -0.00370264 -1.39125e-06\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"2.3272e-10\" ixy=\"-1.99141e-11\" ixz=\"-2.70899e-13\" iyy=\"7.94426e-10\" iyz=\"3.52932e-14\" izz=\"5.98461e-10\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0.003 -0.00735 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/SG_ZIJI_15_STS3215_Servo.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.501961_0.501961_0.501961_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n": "<link name=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n\">\n        <inertial>\n            <mass value=\"1.31638e-07\" />\n            <origin xyz=\"0.00316143 3.63564e-20 5.42162e-20\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"5.36889e-13\" ixy=\"0\" ixz=\"0\" iyy=\"1.06264e-12\" iyz=\"0\" izz=\"1.06264e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/socket_countersunk_head_screw_din_DIN_7991___M4_x_8_____8N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n_1": "<link name=\"socket_countersunk_head_screw_din_din_7991___m4_x_8_____8n_1\">\n        <inertial>\n            <mass value=\"1.31638e-07\" />\n            <origin xyz=\"0.00316143 3.63564e-20 5.42162e-20\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"5.36889e-13\" ixy=\"0\" ixz=\"0\" iyy=\"1.06264e-12\" iyz=\"0\" izz=\"1.06264e-12\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0 0 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/socket_countersunk_head_screw_din_DIN_7991___M4_x_8_____8N.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.776471_0.756863_0.737255_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "xg_ziji_16_sts3215_servo": "<link name=\"xg_ziji_16_sts3215_servo\">\n        <inertial>\n            <mass value=\"3.64343e-06\" />\n            <origin xyz=\"0.0128716 0.00641463 8.01346e-07\" rpy=\"0 -0 0\" />\n            <inertia ixx=\"3.03294e-10\" ixy=\"1.51048e-11\" ixz=\"-6.10306e-14\" iyy=\"1.03792e-09\" iyz=\"3.483e-15\" izz=\"8.141e-10\" />\n        </inertial>\n        <visual>\n            <origin xyz=\"0.0255 0.0282 0\" rpy=\"0 -0 0\" />\n            <geometry>\n                <mesh filename=\"meshes/XG_ZIJI_16_STS3215_Servo.stl\" scale=\"1 1 1\" />\n            </geometry>\n            <material name=\"0.501961_0.501961_0.501961_0.000000_0.000000\">\n                <color rgba=\"0.025 0.025 0.025 1.0\" />\n            </material>\n        </visual>\n    </link>",
+    "tcp_link": "<link name=\"tcp_link\" />"
+  },
+  "github_reference": {
+    "repository": "https://github.com/Minje0420/PAC_Supermoon",
+    "branch": "codex/add-so101-final-effector",
+    "commit": "6b223b031b23dd2fb2a249ee8852b09ab088db4d",
+    "urdf": "final_effector/urdf/so_arm_with_gopro_final.urdf"
+  },
+  "only_jaw_assembly_changed": true,
+  "camera_holder_frame_and_mesh_preserved": true,
+  "racks_frame_gears_servos_and_arm_meshes_preserved": true,
+  "source_assets": {
+    "assets/base_motor_holder_so101_v1.stl": {
+      "sha256": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+      "source": "github_baseline"
+    },
+    "assets/base_so101_v2.stl": {
+      "sha256": "bb12b7026575e1f70ccc7240051f9d943553bf34e5128537de6cd86fae33924d",
+      "source": "github_baseline"
+    },
+    "assets/motor_holder_so101_base_v1.stl": {
+      "sha256": "31242ae6fb59d8b15c66617b88ad8e9bded62d57c35d11c0c43a70d2f4caa95b",
+      "source": "github_baseline"
+    },
+    "assets/motor_holder_so101_wrist_v1.stl": {
+      "sha256": "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011",
+      "source": "github_baseline"
+    },
+    "assets/rotation_pitch_so101_v1.stl": {
+      "sha256": "9be900cc2a2bf718102841ef82ef8d2873842427648092c8ed2ca1e2ef4ffa34",
+      "source": "github_baseline"
+    },
+    "assets/sts3215_03a_no_horn_v1.stl": {
+      "sha256": "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887",
+      "source": "github_baseline"
+    },
+    "assets/sts3215_03a_v1.stl": {
+      "sha256": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+      "source": "github_baseline"
+    },
+    "assets/under_arm_so101_v1.stl": {
+      "sha256": "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71",
+      "source": "github_baseline"
+    },
+    "assets/upper_arm_so101_v1.stl": {
+      "sha256": "475056e03a17e71919b82fd88ab9a0b898ab50164f2a7943652a6b2941bb2d4f",
+      "source": "github_baseline"
+    },
+    "assets/waveshare_mounting_plate_so101_v2.stl": {
+      "sha256": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+      "source": "github_baseline"
+    },
+    "assets/wrist_roll_pitch_so101_v2.stl": {
+      "sha256": "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae",
+      "source": "github_baseline"
+    },
+    "meshes/Bearing_MF106_10_6_3.stl": {
+      "sha256": "cb398b0fc79b747dd90980a013d7d170470ca4562057b6caf39a0a52f27b84b1",
+      "source": "github_baseline"
+    },
+    "meshes/Main_Wheel_STS3215_Servo.stl": {
+      "sha256": "024077d2d17e40254bbc274a6e5b4cc9d6ce97cd49c2f69122d907a59debdf0b",
+      "source": "github_baseline"
+    },
+    "meshes/RB9_01_062_010_Main_frame_125_follower.stl": {
+      "sha256": "aec4cc97adf5f0bbc1190412e9be1d704983cb481526ed7ac2ea0eea7276328a",
+      "source": "github_baseline"
+    },
+    "meshes/RB9_01_062_030_Gear_rack_m0_8.stl": {
+      "sha256": "be02887c6056cbe74cc1a38da111ff3a814c50ad6231c65dd487a57caaaecb7f",
+      "source": "github_baseline"
+    },
+    "meshes/RB9_01_062_040_Gear_for_gripper_ISO___Spur_gear_0_8M_18T_20PA_5FW____S18B10H8L6_0S1.stl": {
+      "sha256": "77ac3e2ad07fce6616552909673f7bdde113b09cf8d6da6e4b68f37f3ae8eca3",
+      "source": "github_baseline"
+    },
+    "meshes/Rod_d6_125.stl": {
+      "sha256": "16550eeb3079916f2f88e3a3b83927ebd1bdaa5cbd6353a6207eb57702674550",
+      "source": "github_baseline"
+    },
+    "meshes/SG_ZIJI_15_STS3215_Servo.stl": {
+      "sha256": "c9d85c301f3dc1014fc3f6dfb665ffc8111c7ad4009c6133673dabae69890b67",
+      "source": "github_baseline"
+    },
+    "meshes/XG_ZIJI_16_STS3215_Servo.stl": {
+      "sha256": "a125086154877bb6077038ac92f1bbc5433dcffc39d55b16242c05a7b5a24fb4",
+      "source": "github_baseline"
+    },
+    "meshes/ZK_122_STS3215_Servo.stl": {
+      "sha256": "cd67e293984593ebf298793df50ddf23e72ede70b4e42d671c8e618780dfe81b",
+      "source": "github_baseline"
+    },
+    "meshes/_0022035035.stl": {
+      "sha256": "40c8d909ef2bc610dbf659991f1e7b94b844b306cf9fbfdda5adb86c04f3a2c1",
+      "source": "github_baseline"
+    },
+    "meshes/_0050375033_______.stl": {
+      "sha256": "4a90c47762adec76f459f8f651f764e4981b8c6ab1d8a7e9d1df172787871c53",
+      "source": "github_baseline"
+    },
+    "meshes/_0050375033________1.stl": {
+      "sha256": "95cd3b634fbe65c64575375052e0fc6371c6e4260fa4b74768bf1d7c669a8b6a",
+      "source": "github_baseline"
+    },
+    "meshes/_0050375033________2.stl": {
+      "sha256": "6a48ad2e3f9a59ecacbcf0dddafb4738bd75a29881c351c5aacefdec3bfd803a",
+      "source": "github_baseline"
+    },
+    "meshes/_0050375033________3.stl": {
+      "sha256": "cb68798b1851711df6dbac2eeed6a1a49d5232ad774c051bb2ebcc7d33dbf95b",
+      "source": "github_baseline"
+    },
+    "meshes/camera_holder_405_final_so101_aligned.stl": {
+      "sha256": "d3585b1e73052c94f1e4d0df62b116d31f4d2dde717bafb10e0837872ccdd46e",
+      "source": "github_baseline"
+    },
+    "meshes/countersunk_flat_head_cross_recess_screw_din_DIN_EN_ISO_7046_1___M2_x_8___Z___8N.stl": {
+      "sha256": "3f836c134c157a6cb382821c96776d8a2dd552fa7ebb8061cffea08e680895e2",
+      "source": "github_baseline"
+    },
+    "meshes/pan_head_cross_recess_screw_din_DIN_EN_ISO_7045___M3_x_4___Z___4N.stl": {
+      "sha256": "27b311afa53990b61a212c1c35ffd9754c3a0ba6c1ba1baa91a89f4be45fca4a",
+      "source": "github_baseline"
+    },
+    "meshes/socket_countersunk_head_screw_din_DIN_7991___M4_x_8_____8N.stl": {
+      "sha256": "301e21fda1416a57f8a581278e445e9ca826eef94d2dba62f5b845a94d29d00f",
+      "source": "github_baseline"
+    }
+  },
+  "changed_geometry": [
+    {
+      "source_link": "m_jxb2_130102_e_1_solid2",
+      "target_link": "soft_gripper_finger",
+      "mesh": "new_gripper_finger_left_so101_aligned.stl",
+      "cad_mesh_to_old_visual": [
+        [
+          -0.9999999999927338,
+          -3.673171522329266e-06,
+          1.019582327561162e-06,
+          -0.03843882586962084
+        ],
+        [
+          -3.6731586206435664e-06,
+          0.999999999913197,
+          1.2653603283516927e-05,
+          -0.013296075886638892
+        ],
+        [
+          -1.0196288063278941e-06,
+          1.2653599538337374e-05,
+          -0.9999999999194231,
+          0.019000455026270714
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cad_mesh_sha256": "10f9c818a0a38bda1d3d45a51f60c963295fa363d38cc35a58cc2e6e4c677eac"
+    },
+    {
+      "source_link": "m_jxb2_130102_e_1_solid2_1",
+      "target_link": "soft_gripper_finger_1",
+      "mesh": "new_gripper_finger_right_so101_aligned.stl",
+      "cad_mesh_to_old_visual": [
+        [
+          -0.9999999999192699,
+          6.326785153378612e-06,
+          -1.10196186104357e-05,
+          -0.03843892883396091
+        ],
+        [
+          6.3268143946332194e-06,
+          0.999999999976465,
+          -2.653529811546606e-06,
+          -0.012503776426172307
+        ],
+        [
+          1.1019601821863336e-05,
+          -2.653599530414033e-06,
+          -0.9999999999357632,
+          0.01900060674662047
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cad_mesh_sha256": "10f9c818a0a38bda1d3d45a51f60c963295fa363d38cc35a58cc2e6e4c677eac"
+    }
+  ],
+  "cad_closed_at_previous_gripper_upper_limit": true,
+  "gripper_limits_rad": [
+    0,
+    5.235987755982989
+  ],
+  "rack_pitch_m_per_rad": -0.0072,
+  "hardware_endpoint_profile_modified": false,
+  "mass_units": "Inherited from supplied CAD; not measured or validated.",
+  "packaged_files_sha256": {
+    "urdf/assets/base_motor_holder_so101_v1.stl": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+    "urdf/assets/base_so101_v2.stl": "bb12b7026575e1f70ccc7240051f9d943553bf34e5128537de6cd86fae33924d",
+    "urdf/assets/motor_holder_so101_base_v1.stl": "31242ae6fb59d8b15c66617b88ad8e9bded62d57c35d11c0c43a70d2f4caa95b",
+    "urdf/assets/motor_holder_so101_wrist_v1.stl": "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011",
+    "urdf/assets/rotation_pitch_so101_v1.stl": "9be900cc2a2bf718102841ef82ef8d2873842427648092c8ed2ca1e2ef4ffa34",
+    "urdf/assets/sts3215_03a_no_horn_v1.stl": "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887",
+    "urdf/assets/sts3215_03a_v1.stl": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+    "urdf/assets/under_arm_so101_v1.stl": "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71",
+    "urdf/assets/upper_arm_so101_v1.stl": "475056e03a17e71919b82fd88ab9a0b898ab50164f2a7943652a6b2941bb2d4f",
+    "urdf/assets/waveshare_mounting_plate_so101_v2.stl": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+    "urdf/assets/wrist_roll_pitch_so101_v2.stl": "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae",
+    "urdf/meshes/Bearing_MF106_10_6_3.stl": "cb398b0fc79b747dd90980a013d7d170470ca4562057b6caf39a0a52f27b84b1",
+    "urdf/meshes/Main_Wheel_STS3215_Servo.stl": "024077d2d17e40254bbc274a6e5b4cc9d6ce97cd49c2f69122d907a59debdf0b",
+    "urdf/meshes/RB9_01_062_010_Main_frame_125_follower.stl": "aec4cc97adf5f0bbc1190412e9be1d704983cb481526ed7ac2ea0eea7276328a",
+    "urdf/meshes/RB9_01_062_030_Gear_rack_m0_8.stl": "be02887c6056cbe74cc1a38da111ff3a814c50ad6231c65dd487a57caaaecb7f",
+    "urdf/meshes/RB9_01_062_040_Gear_for_gripper_ISO___Spur_gear_0_8M_18T_20PA_5FW____S18B10H8L6_0S1.stl": "77ac3e2ad07fce6616552909673f7bdde113b09cf8d6da6e4b68f37f3ae8eca3",
+    "urdf/meshes/Rod_d6_125.stl": "16550eeb3079916f2f88e3a3b83927ebd1bdaa5cbd6353a6207eb57702674550",
+    "urdf/meshes/SG_ZIJI_15_STS3215_Servo.stl": "c9d85c301f3dc1014fc3f6dfb665ffc8111c7ad4009c6133673dabae69890b67",
+    "urdf/meshes/XG_ZIJI_16_STS3215_Servo.stl": "a125086154877bb6077038ac92f1bbc5433dcffc39d55b16242c05a7b5a24fb4",
+    "urdf/meshes/ZK_122_STS3215_Servo.stl": "cd67e293984593ebf298793df50ddf23e72ede70b4e42d671c8e618780dfe81b",
+    "urdf/meshes/_0022035035.stl": "40c8d909ef2bc610dbf659991f1e7b94b844b306cf9fbfdda5adb86c04f3a2c1",
+    "urdf/meshes/_0050375033_______.stl": "4a90c47762adec76f459f8f651f764e4981b8c6ab1d8a7e9d1df172787871c53",
+    "urdf/meshes/_0050375033________1.stl": "95cd3b634fbe65c64575375052e0fc6371c6e4260fa4b74768bf1d7c669a8b6a",
+    "urdf/meshes/_0050375033________2.stl": "6a48ad2e3f9a59ecacbcf0dddafb4738bd75a29881c351c5aacefdec3bfd803a",
+    "urdf/meshes/_0050375033________3.stl": "cb68798b1851711df6dbac2eeed6a1a49d5232ad774c051bb2ebcc7d33dbf95b",
+    "urdf/meshes/camera_holder_405_final_so101_aligned.stl": "d3585b1e73052c94f1e4d0df62b116d31f4d2dde717bafb10e0837872ccdd46e",
+    "urdf/meshes/countersunk_flat_head_cross_recess_screw_din_DIN_EN_ISO_7046_1___M2_x_8___Z___8N.stl": "3f836c134c157a6cb382821c96776d8a2dd552fa7ebb8061cffea08e680895e2",
+    "urdf/meshes/new_gripper_finger_left_so101_aligned.stl": "68b388d5c47ddb3a43d55ef098e4aee430c094640d334ae4a05d24c5dd099616",
+    "urdf/meshes/new_gripper_finger_right_so101_aligned.stl": "225f24738a19ca95c710e155ee000f7cfe9d08983cf9a46a0d44f93d4bf425cf",
+    "urdf/meshes/pan_head_cross_recess_screw_din_DIN_EN_ISO_7045___M3_x_4___Z___4N.stl": "27b311afa53990b61a212c1c35ffd9754c3a0ba6c1ba1baa91a89f4be45fca4a",
+    "urdf/meshes/socket_countersunk_head_screw_din_DIN_7991___M4_x_8_____8N.stl": "301e21fda1416a57f8a581278e445e9ca826eef94d2dba62f5b845a94d29d00f",
+    "urdf/so_arm_with_gopro_final.urdf": "2de2f6c5e098027c9f81750e6283ac31ed7672c1b0faca81415395551f95463b"
+  },
+  "closed_geometry_bounds_root_m": {
+    "soft_gripper_finger": [
+      [
+        -0.024600508047756625,
+        -0.028747425268517417,
+        -0.127349647423242
+      ],
+      [
+        -0.00010093110524967558,
+        0.027252578577680535,
+        -0.03884944987100309
+      ]
+    ],
+    "soft_gripper_finger_1": [
+      [
+        0.00010392580808121776,
+        -0.027583290321902564,
+        -0.12734987648020624
+      ],
+      [
+        0.02460443025839574,
+        0.028416709543987857,
+        -0.03884993754259817
+      ]
+    ]
+  }
+}

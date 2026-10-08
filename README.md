@@ -17,3 +17,10 @@ SO-101의 jaw만 교체했습니다. 몸통·홀더·관절축·오프셋·개�
 ![SO-101 전체 모델](Model/verification/assembled_robot.png)
 
 개폐 각각 101개 자세와 메시 경로를 검증했습니다. 실물 구동·접촉 시뮬레이션은 미실시입니다.
+
+## 텔레옵 데이터 수집
+
+[teleop/](teleop/)에 현재 deploy 설정·실물 리더/팔로워 calibration·보정된 TCP/URDF와
+모든 메시·중력보상·RGB 선택 수집·LeRobot 변환 코드를 묶었습니다.
+같은 로봇용이며, 다른 컴퓨터에서는 [설치·실행 안내](teleop/README.md)를 따르세요.
+실행 모델은 `teleop/ik/urdf/`의 TCP 보정본입니다. 수집 데이터·가상환경·추론 서버 설정은 제외했습니다.

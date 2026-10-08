@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "robot_id": "pac_follower",
+  "port_identity": "usb:6790:21971:5ABA005196",
+  "fingerprint": {
+    "ID": 6,
+    "Model_Number": 777,
+    "Firmware_Major_Version": 3,
+    "Firmware_Minor_Version": 10,
+    "Operating_Mode": 0,
+    "Homing_Offset": 248,
+    "Phase": 12,
+    "Angular_Resolution": 1,
+    "Min_Position_Limit": 0,
+    "Max_Position_Limit": 4095
+  },
+  "measured_open": 1000,
+  "measured_closed": 4000,
+  "margin": 0
+}

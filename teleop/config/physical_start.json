@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "purpose": "approved SmolVLA physical inference start pose",
+  "approved_for_policy_start": true,
+  "units": "degrees",
+  "joint_order": [
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll"
+  ],
+  "raw_start_deg": [
+    2.9448461538461546,
+    21.62658241758242,
+    83.69264835164836,
+    -88.2657021978022,
+    7.011395604395606
+  ],
+  "urdf_start_deg": [
+    2.1097,
+    15.1211,
+    83.9564,
+    -90.1998,
+    -0.2633
+  ],
+  "mapping_reference": "motor_mapping.json",
+  "mapping_relation": "RAW = URDF * sign + encoder_zero",
+  "provenance": {
+    "source": "../../etc/archive/patch_history/calibration_provenance/yawfree_physical_start_v2.json",
+    "source_sha256": "24498de75e7359d6073f6ed05ac7bf251867d126f173af85171b4efab7c7e261",
+    "calibration_migration": "arm_calibration_migration_20261007.json",
+    "wrist_roll_alignment": "wrist_roll_alignment_20261007.json"
+  }
+}

@@ -1,0 +1,5 @@
+# Run from teleop/, Python >= 3.12. Never copy a .venv from another machine.
+-e ./vendor/lerobot[feetech,hardware,dataset]
+scipy>=1.13,<2
+PyYAML>=6,<7
+pytest>=8,<10

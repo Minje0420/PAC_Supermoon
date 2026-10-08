@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-07",
+  "assumption": "User confirms no arm reassembly, teleop calibration only. Preserve operational canonical URDF zeros; physical sign/Phase assumed unchanged; verify on hardware.",
+  "hardware_writes": 0,
+  "formula": "mid=(range_min+range_max)/2; raw_new=raw_old+homing_old-homing_new; encoder_zero_new_deg=encoder_zero_old_deg+(homing_old-homing_new+mid_old-mid_new)*360/4095",
+  "source": "PAC2026/calibration/follower/pac_follower.json (historical provenance; current values shipped in config/so_follower_calibration.json)",
+  "preserved_urdf_start_deg": [
+    2.1097,
+    15.1211,
+    83.9564,
+    -90.1998,
+    -0.2633
+  ],
+  "joints": {
+    "shoulder_pan": {
+      "old_calibration": {
+        "id": 1,
+        "drive_mode": 0,
+        "homing_offset": 78,
+        "range_min": 836,
+        "range_max": 3144
+      },
+      "new_calibration": {
+        "id": 1,
+        "drive_mode": 0,
+        "homing_offset": 103,
+        "range_min": 799,
+        "range_max": 3264
+      },
+      "old_encoder_zero_deg": 6.6813,
+      "new_encoder_zero_deg": 0.8351461538461544,
+      "old_effective_zero_raw_tick": 2065.9997875,
+      "new_effective_zero_raw_tick": 2040.9997875,
+      "raw_shift_ticks": -25,
+      "old_legacy_metadata_zero_raw_tick": 2084
+    },
+    "shoulder_lift": {
+      "old_calibration": {
+        "id": 2,
+        "drive_mode": 0,
+        "homing_offset": 223,
+        "range_min": 819,
+        "range_max": 3170
+      },
+      "new_calibration": {
+        "id": 2,
+        "drive_mode": 0,
+        "homing_offset": 154,
+        "range_min": 878,
+        "range_max": 3194
+      },
+      "old_encoder_zero_deg": 4.0879,
+      "new_encoder_zero_deg": 6.505482417582417,
+      "old_effective_zero_raw_tick": 2040.9998625,
+      "new_effective_zero_raw_tick": 2109.9998625,
+      "raw_shift_ticks": 69,
+      "old_legacy_metadata_zero_raw_tick": 2064
+    },
+    "elbow_flex": {
+      "old_calibration": {
+        "id": 3,
+        "drive_mode": 0,
+        "homing_offset": 106,
+        "range_min": 904,
+        "range_max": 3095
+      },
+      "new_calibration": {
+        "id": 3,
+        "drive_mode": 0,
+        "homing_offset": 178,
+        "range_min": 877,
+        "range_max": 3061
+      },
+      "old_encoder_zero_deg": 3.3846,
+      "new_encoder_zero_deg": -0.26375164835164844,
+      "old_effective_zero_raw_tick": 2037.999825,
+      "new_effective_zero_raw_tick": 1965.999825,
+      "raw_shift_ticks": -72,
+      "old_legacy_metadata_zero_raw_tick": 2001
+    },
+    "wrist_flex": {
+      "old_calibration": {
+        "id": 4,
+        "drive_mode": 0,
+        "homing_offset": 92,
+        "range_min": 913,
+        "range_max": 3162
+      },
+      "new_calibration": {
+        "id": 4,
+        "drive_mode": 0,
+        "homing_offset": 99,
+        "range_min": 859,
+        "range_max": 3161
+      },
+      "old_encoder_zero_deg": 0.1319,
+      "new_encoder_zero_deg": 1.9340978021978021,
+      "old_effective_zero_raw_tick": 2039.0003625,
+      "new_effective_zero_raw_tick": 2032.0003625,
+      "raw_shift_ticks": -7,
+      "old_legacy_metadata_zero_raw_tick": 2068
+    },
+    "wrist_roll": {
+      "old_calibration": {
+        "id": 5,
+        "drive_mode": 0,
+        "homing_offset": 80,
+        "range_min": 0,
+        "range_max": 4095
+      },
+      "new_calibration": {
+        "id": 5,
+        "drive_mode": 0,
+        "homing_offset": -962,
+        "range_min": 0,
+        "range_max": 4095
+      },
+      "old_encoder_zero_deg": 5.6703,
+      "new_encoder_zero_deg": 97.2746956043956,
+      "old_effective_zero_raw_tick": 2111.9996625,
+      "new_effective_zero_raw_tick": 3153.9996625,
+      "raw_shift_ticks": 1042,
+      "old_legacy_metadata_zero_raw_tick": 2063
+    }
+  },
+  "note": "Legacy encoder_zero_raw_tick metadata did not exactly match the operational encoder_zero_deg under the old canonical calibration. Preserve the operational degree mapping, not the inconsistent legacy metadata; new raw metadata is rounded from the effective zero."
+}

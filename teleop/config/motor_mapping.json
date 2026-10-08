@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "purpose": "canonical deployment joint and gripper domain mapping",
+  "arm_units": "degrees",
+  "arm_joint_order": [
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll"
+  ],
+  "formula": {
+    "raw_from_urdf": "raw_deg = urdf_deg * sign + encoder_zero_deg",
+    "urdf_from_raw": "urdf_deg = (raw_deg - encoder_zero_deg) / sign"
+  },
+  "joints": {
+    "shoulder_pan": {
+      "motor_id": 1,
+      "sign": 1,
+      "encoder_zero_deg": 0.8351461538461544,
+      "encoder_zero_raw_tick": 2041
+    },
+    "shoulder_lift": {
+      "motor_id": 2,
+      "sign": 1,
+      "encoder_zero_deg": 6.505482417582417,
+      "encoder_zero_raw_tick": 2110
+    },
+    "elbow_flex": {
+      "motor_id": 3,
+      "sign": 1,
+      "encoder_zero_deg": -0.26375164835164844,
+      "encoder_zero_raw_tick": 1966
+    },
+    "wrist_flex": {
+      "motor_id": 4,
+      "sign": 1,
+      "encoder_zero_deg": 1.9340978021978021,
+      "encoder_zero_raw_tick": 2032
+    },
+    "wrist_roll": {
+      "motor_id": 5,
+      "sign": 1,
+      "encoder_zero_deg": 7.274695604395606,
+      "encoder_zero_raw_tick": 2130
+    }
+  },
+  "gripper": {
+    "motor_id": 6,
+    "normalized_width_open": 1,
+    "normalized_width_closed": 0,
+    "dataset_open": 0.441305,
+    "dataset_closed": 0,
+    "open_raw": 1000,
+    "closed_raw": 4000,
+    "mapping": "u_open = (raw - closed_raw) / (open_raw - closed_raw); dataset_gripper = dataset_closed + u_open * (dataset_open - dataset_closed)",
+    "provenance": "User-confirmed open=1000 closed=4000; gripper homing=248 unchanged. Arm calibration migrated to PAC2026 on 2026-10-07 while preserving operational URDF zeros."
+  },
+  "provenance": {
+    "source": "../../etc/archive/patch_history/calibration_provenance/yawfree_user_defined_joint_zero.json",
+    "source_sha256": "dcaa3f308ee166320c686fbd9d446da2dd654e9c173ab85e7b7bd4f9ca47e674",
+    "calibration_migration": "arm_calibration_migration_20261007.json",
+    "wrist_roll_alignment": "wrist_roll_alignment_20261007.json",
+    "zero_policy": "Preserve PAC homing/midpoint migration for four arm joints; wrist_roll receives -90deg motor-zero alignment from user-reported -90deg rotation about the jaw FRONT axis. No EEPROM writes."
+  }
+}

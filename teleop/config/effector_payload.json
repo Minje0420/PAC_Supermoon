@@ -1,0 +1,180 @@
+{
+  "schema_version": 2,
+  "status": "estimated_requires_physical_verification",
+  "source_urdf_sha256": "7dc5d0162a3f7d2d13335edf272a8be181d9c6b907a0288277efaa7fec7c87d7",
+  "native_inertial_links": [
+    "base_link",
+    "shoulder_link",
+    "upper_arm_link",
+    "lower_arm_link",
+    "wrist_link",
+    "gripper_link"
+  ],
+  "native_mass_note": "Preserve arm inertials and prior 87g fixed-head aggregate only. Ignore all unvalidated CAD head inertials. Fixed-head mass/CoM remains a legacy approximation, not a newly weighed assembly.",
+  "payloads": [
+    {
+      "name": "jaw_pair",
+      "category": "jaw",
+      "link": "root",
+      "mass_kg": 0.05,
+      "com_local_m": [
+        1.7585029941425724e-06,
+        -0.0001653931243214286,
+        -0.08683469235468719
+      ],
+      "provenance": "User: 36g PETG + pads/attachments, estimated 50g total. Equal jaws give opening-invariant combined CoM."
+    },
+    {
+      "name": "d405_body",
+      "category": "camera",
+      "link": "root",
+      "mass_kg": 0.06,
+      "com_local_m": [
+        -6.219048314187498e-07,
+        -0.09048563142149321,
+        0.003909643869591927
+      ],
+      "provenance": "RealSense D405 product nominal 60g, 42x42x23mm. User confirms front side mounting; precise CoM estimated, cable excluded.",
+      "source_url": "https://www.realsenseai.com/products/stereo-depth-camera-d405/"
+    },
+    {
+      "name": "camera_holder",
+      "category": "camera",
+      "link": "root",
+      "mass_kg": 0.026246284132035794,
+      "com_local_m": [
+        -0.0004676882770039562,
+        -0.06117923923004621,
+        0.010057846290090352
+      ],
+      "provenance": "Assumed solid PETG density 1270kg/m3 x actual updated STL signed volume; NOT a slicer/scale measurement. Replace after weighing; no camera or jaws included.",
+      "source_url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2023/10/9f8d2165-tds_prusament-petg_n_en.pdf"
+    }
+  ],
+  "geometry": {
+    "tcp_root_m": [
+      1.498761185800099e-06,
+      -0.00016544034804300565,
+      -0.10219070349293004
+    ],
+    "jaw_pair_com_root_m": [
+      1.7585029941425724e-06,
+      -0.0001653931243214286,
+      -0.08683469235468719
+    ],
+    "contact_centre_root_m": [
+      1.498761185800099e-06,
+      -0.00016544034804300565,
+      -0.12219070349293004
+    ],
+    "tcp_offset_root_m": [
+      0.0,
+      0.0,
+      0.02
+    ],
+    "tcp_backoff_m": 0.02,
+    "camera_mount_side": "front",
+    "jaws": [
+      {
+        "link": "soft_gripper_finger",
+        "contact_root_m": [
+          -0.00010096619999274584,
+          -0.0007475908797642424,
+          -0.12219059391941177
+        ],
+        "plastic_com_root_m": [
+          -0.00969845701466484,
+          -0.0010151095190827728,
+          -0.07308495217240846
+        ],
+        "padded_com_root_m": [
+          -0.0070111595865566525,
+          -0.0009402043000735844,
+          -0.08683453186156939
+        ],
+        "mass_kg": 0.025
+      },
+      {
+        "link": "soft_gripper_finger_1",
+        "contact_root_m": [
+          0.00010396372236434604,
+          0.0004167101836782311,
+          -0.1221908130664483
+        ],
+        "plastic_com_root_m": [
+          0.009702176042059613,
+          0.0006843600000011424,
+          -0.07308531276277701
+        ],
+        "padded_com_root_m": [
+          0.007014676592544938,
+          0.0006094180514307272,
+          -0.08683485284780498
+        ],
+        "mass_kg": 0.025
+      }
+    ],
+    "camera_mount_root_m": [
+      -6.275641685878955e-07,
+      -0.09623563154941041,
+      0.013868935939258335
+    ],
+    "camera_body_com_root_m": [
+      -6.219048314187498e-07,
+      -0.09048563142149321,
+      0.003909643869591927
+    ],
+    "camera_body_com_tcp_m": [
+      -2.1206660172188485e-06,
+      -0.09032019107345021,
+      0.10610034736252197
+    ],
+    "camera_mount_normal_root": [
+      4.92116275577888e-07,
+      0.5000000111232344,
+      -0.8660253973622963
+    ],
+    "camera_other_side_com_root_m": [
+      -5.821459440749615e-07,
+      -0.1045125538281539,
+      0.027565460730083438
+    ],
+    "camera_mount_basis_root": [
+      [
+        0.999999999999879,
+        2.6469779601696886e-23,
+        4.92116275577888e-07
+      ],
+      [
+        -2.460581432628985e-07,
+        -0.8660253973624013,
+        0.5000000111232344
+      ],
+      [
+        4.261851931058454e-07,
+        -0.5000000111232951,
+        -0.8660253973622963
+      ]
+    ],
+    "assumptions": [
+      "D405 42x42x23mm; 60g includes nominal USB cap, excludes cable",
+      "User mounting side: front; body extends from that holder surface along its outward normal",
+      "Body geometric centre approximates centre of mass; no lens/optical extrinsics inferred",
+      "Equal 25g jaws: 18g PETG plus 7g pad/attachments on each contact surface",
+      "TCP is contact centre plus 20mm toward wrist (+root Z); no pad thickness known"
+    ],
+    "holder_volume_m3": 2.06663654582959e-05,
+    "holder_com_root_m": [
+      -0.0004676882770039562,
+      -0.06117923923004621,
+      0.010057846290090352
+    ],
+    "holder_solid_petg_estimate_mass_kg": 0.026246284132035794
+  },
+  "omissions": [
+    "USB cable load/strain",
+    "held object",
+    "unmeasured fixed-frame/rack/rod mass changes relative to the preserved 87g aggregate",
+    "pad thickness and exact camera/lens extrinsics"
+  ]
+}

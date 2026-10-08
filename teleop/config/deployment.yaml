@@ -1,0 +1,84 @@
+schema_version: 2
+
+camera:
+  device: 2
+  backend: V4L2
+  width: 1920
+  height: 1080
+  transport_width: 256
+  transport_height: 256
+  warmup_frames: 5
+  stale_timeout_s: 0.5
+
+model:
+  type: SmolVLA
+  local_bundle: .  # Loader compatibility only; no inference/checkpoint in this handoff.
+  action_dimension: 6
+  action_rate_hz: 10.0
+  action_period_s: 0.1
+  chunk_size: 15
+  horizon_s: 1.5
+  task: pick and place the target object
+  robot_type: so_follower
+
+remote: {}  # Collection is local; original SSH/server details intentionally omitted.
+
+motor:
+  port: /dev/ttyACM0
+  calibration: so_follower_calibration.json
+  pid:
+    p: 64
+    i: 0
+    d: 32
+  start_move_duration_s: 6.0
+  start_move_steps: 30
+  settle_duration_s: 0.5
+  hold_presettle_s: 2.0
+  disable_torque_on_disconnect: false
+
+controller:
+  control_rate_hz: 30.0
+  k_ext: 0.5
+  q_corr_clamp_deg: 2.0
+  support_bias:
+    # Signed direct position compensation, independent of K_ext.
+    static_deg: [0.264, 0.0, 0.0, 0.0, -0.352]
+
+gravity_compensation:
+  enabled: true
+  model: urdf_payload_v2
+  urdf: ../ik/urdf/so_arm_with_gopro_final.urdf
+  urdf_sha256: 7dc5d0162a3f7d2d13335edf272a8be181d9c6b907a0288277efaa7fec7c87d7
+  payload_model: effector_payload.json
+  reference_pose_source: physical_start.urdf_start_deg
+  # Empirical OLD hardware anchor, not a fixed bias for the new lighter payload.
+  # New bias = old_bias * new_absolute_torque / old_reference_torque (clamped).
+  reference_bias_deg: [0.0, -0.615, -2.286, -0.703, 0.0]
+  calibration_reference_torque_nm: [0.000003074545561404125, 0.8627662853208052, 0.3938510558566024, 0.5150417315519751, -0.0020043896413433266]
+  ratio_clip: 1.5
+  denominator_guard_nm: 0.0001
+  gravity_m_s2: 9.81
+  gripper_link: gripper_link
+  tool_reference_link: tcp_link
+  tcp_backoff_m: 0.020  # From jaw contact centre toward wrist (+root Z).
+  camera:
+    model: realsense_d405
+    mass_kg: 0.060
+    mounting_side: front  # User correction: jaw-facing holder surface, not rear.
+    mounting_geometry_verified: false
+  custom_jaw:
+    assembly_mass_kg: 0.050
+    petg_plastic_mass_kg: 0.036
+    pads_and_attachments_mass_kg: 0.014
+
+scheduler:
+  request_stride_s: 0.9
+  transition_overlap_s: 0.2
+  stale_trajectory_timeout_s: 0.1
+
+safety:
+  safe_limit_margin_deg: 0.0
+  hold_last_timeout_s: 0.5
+
+telemetry:
+  output_dir: ../data

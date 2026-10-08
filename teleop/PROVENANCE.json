@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "created_date": "2026-10-08",
+  "repository": "Minje0420/PAC_Supermoon",
+  "branch": "codex/so101-teleop-data-handoff",
+  "upstream": {
+    "repository": "https://github.com/huggingface/lerobot",
+    "commit": "5aa74557f84c54d4b458f8b9643c5aa2982acfed",
+    "version": "0.6.2",
+    "license": "Apache-2.0",
+    "source_modified": false,
+    "included": "vendor/lerobot/src, docs (source symlink targets), pyproject.toml, setup.py, MANIFEST.in, README.md, LICENSE",
+    "excluded": "upstream .git, tests, examples, generated egg-info/bytecode"
+  },
+  "snapshots": {
+    "deploy": "gopro_umi/4_deploy: control/, runtime_config.py, motor_mapping.json, physical_start.json, so_follower_calibration.json, effector_payload.json, check_ee_tracking.py, ik_solver_v7.py, current URDF and referenced meshes",
+    "teleop": "PAC2026: existing leader calibration, gripper profile, gripper safety and alignment modules",
+    "deployment_yaml_adjustments": "Only portability/privacy fields: remove SSH server details, unused model_bundle points to config directory, telemetry path local, migration provenance source path made descriptive/relative. PID/K_ext/zeros/payload/TCP unchanged. Three trailing-whitespace lines normalized in copied ik_solver_v7.py only.",
+    "follower_calibration_check": "All five arm calibration entries equal PAC2026 pac_follower.json; deploy adds fixed gripper 1000..4000 entry."
+  },
+  "control_contract": {
+    "pid": {"p": 64, "i": 0, "d": 32},
+    "k_ext": 0.5,
+    "gravity_support_scale": 1.0,
+    "effector_mass_g": 223.24628413203578,
+    "provisional_tuning_applied": false,
+    "follower_serial": "5ABA005196",
+    "leader_serial": "5AB0179638",
+    "gripper_open_raw": 1000,
+    "gripper_closed_raw": 4000,
+    "urdf_sha256": "7dc5d0162a3f7d2d13335edf272a8be181d9c6b907a0288277efaa7fec7c87d7"
+  },
+  "hardware_validation": "NOT PERFORMED for new collector; offline and fake-motor workflow tests only",
+  "excluded_private_or_runtime_artifacts": ["serial recording data", "RGB recordings", "venvs", "checkpoints", "SSH host/user/checkpoint details", "Git credentials"],
+  "note": "Same physical robot only. Installing Python dependencies requires network; capture and export never upload data automatically. MANIFEST.json verifies all handed-off files."
+}

@@ -15,8 +15,9 @@ HAL (--hal)
   piper-can    : C++ PiperHal + 실제 CAN (can0). **실물 로봇이 움직인다**
   so-arm-fake  : C++ SoArmHal + 가짜 버스 (SO-101 실물 버스는 아직 없음)
 
-C++ HAL(piper-fake/piper-can)은 start 할 때 hal/config/<로봇>.json 의 ready_point(그리기 자세)로 관절 공간에서
-천천히 이동한다. 실물은 처음에 hal/cpp/build/piper_can_probe 로 읽기만 해서 각도·부호를 먼저 확인할 것.
+C++ HAL(piper-fake/piper-can)은 start 할 때 home 자세(그리기 자세)로 관절 공간에서 천천히 이동하고, 도착한 뒤에야
+제어 루프와 스냅샷 발행을 시작한다(AI 노드는 스냅샷이 와야 추론한다). home 은 기본으로 학습 데이터 시연의 시작
+위치(hal/config/<로봇>.json 의 home_flange, 플랜지 기준)이고 --home ready 면 json 의 ready_point(TCP 기준)다. 실물은 처음에 hal/cpp/build/piper_can_probe 로 읽기만 해서 각도·부호를 먼저 확인할 것.
 
 예
   python run/run_robot.py --hal piper-sim --scene curve --variant 1 --duration 60
@@ -51,10 +52,10 @@ from control_layer.transport.zmq_transport import ZmqPublisher, ZmqReceiver  # n
 class NativeHal(HalClient):
     """hal/bindings/pac_hal_native (C++ PiperHal / SoArmHal) -> 제어 계층 HalClient."""
 
-    def __init__(self, kind: str, caps_json: Path, can_if: str = "can0") -> None:
+    def __init__(self, kind: str, caps_dict: dict, can_if: str = "can0") -> None:
         import pac_hal_native as native
 
-        self.caps_dict = json.loads(Path(caps_json).read_text(encoding="utf-8"))
+        self.caps_dict = caps_dict
         self._caps = RobotCapabilities.from_dict(self.caps_dict)
         if kind == "piper-fake":
             self.hal = native.PiperHal(bus="sim", caps=self.caps_dict, params=self.caps_dict)
@@ -83,11 +84,25 @@ class NativeHal(HalClient):
         self.hal.stop()
 
 
+def home_ready_point(caps: dict, home: str) -> list[float]:
+    """기동 시 갈 TCP 점. home="data" 면 학습 데이터 시작 위치(플랜지)를 그리기 자세(yaw 0)의 TCP 점으로 바꾼다."""
+    if home == "data" and "home_flange" in caps:
+        from ai_client.frame_adapter import PiperTcpToFlange
+
+        # 그리기 자세(TCP 단위 쿼터니언)에서 플랜지 = TCP * T_tcp_flange -> TCP 위치 = 플랜지 위치 - T_tcp_flange 의 이동
+        tcp = np.asarray(caps["home_flange"], float) - PiperTcpToFlange().T_tcp_flange[:3, 3]
+        return [float(v) for v in tcp]
+    return list(caps.get("ready_point", [0.30, 0.0, 0.02]))
+
+
 def make_hal(args) -> HalClient:
+    caps = json.loads(Path(args.robot_config).read_text(encoding="utf-8"))
+    caps["ready_point"] = home_ready_point(caps, args.home)
+    print(f"[robot] home({args.home}) TCP = ({caps['ready_point'][0]:.3f}, {caps['ready_point'][1]:.3f}, "
+          f"{caps['ready_point'][2]:.3f})", flush=True)
     if args.hal == "sim":
         from control_layer.hal_client.sim_hal import SimHal, SimParams
 
-        caps = json.loads(Path(args.robot_config).read_text(encoding="utf-8"))
         hal = SimHal(Pose(np.asarray(caps.get("ready_point", [0.3, 0.0, 0.02]), float)),
                      SimParams(delay_ms=5.0, tau_s=0.02, noise_m=0.0002))
         hal.start = lambda: None
@@ -96,18 +111,19 @@ def make_hal(args) -> HalClient:
         from sim.piper_booth import Booth
         from sim.piper_sim_hal import PiperSimHal
 
-        caps = json.loads(Path(args.robot_config).read_text(encoding="utf-8"))
         booth = Booth.from_seed(args.scene, args.variant, float(caps.get("paper_z", -0.008)), args.booth_seed)
-        return PiperSimHal(booth, Path(args.robot_config), publish_cameras=not args.no_cameras,
-                           score_out=Path(args.score_out) if args.score_out else None)
+        hal = PiperSimHal(booth, Path(args.robot_config), publish_cameras=not args.no_cameras,
+                          score_out=Path(args.score_out) if args.score_out else None)
+        hal.caps_dict["ready_point"] = caps["ready_point"]
+        return hal
     if args.hal == "piper-can" and not args.yes:
         print("\n[robot] *** 실물 Piper 가 움직입니다 ***")
         print("  - 작업공간을 비우고, 비상정지/전원 차단을 바로 할 수 있게 준비하세요.")
-        print("  - 시작하면 준비 자세(ready_point)로 관절 공간에서 천천히 이동합니다.")
+        print("  - 시작하면 home 자세로 관절 공간에서 천천히 이동합니다.")
         print("  - 처음이면 hal/cpp/build/piper_can_probe 로 각도·부호를 먼저 확인하세요.")
         if input("  계속하려면 'yes' 입력: ").strip().lower() != "yes":
             raise SystemExit("취소")
-    return NativeHal(args.hal, Path(args.robot_config))
+    return NativeHal(args.hal, caps)
 
 
 def main() -> None:
@@ -122,6 +138,8 @@ def main() -> None:
     ap.add_argument("--duration", type=float, default=0.0, help="0 이면 Ctrl-C 까지")
     ap.add_argument("--rt", action="store_true", help="SCHED_FIFO 시도 (권한 필요)")
     ap.add_argument("--yes", action="store_true", help="piper-can 확인 질문 생략")
+    ap.add_argument("--home", choices=["data", "ready"], default="data",
+                    help="기동 시 갈 자세: data = 학습 데이터 시작 위치(json home_flange), ready = json ready_point")
     # piper-sim
     ap.add_argument("--scene", default="straight", help="piper-sim 선 모양 (straight curve sharp_curve corner branch dashed)")
     ap.add_argument("--variant", type=int, default=0)

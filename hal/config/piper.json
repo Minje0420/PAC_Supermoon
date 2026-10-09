@@ -18,7 +18,8 @@
 
   "_workspace": "그리기 자세(yaw 0) 로 펜촉이 닿는 영역 (5 cm 격자 스캔). 받침 0.8 cm -> 종이 면 z = -0.008. 그 위 3 cm 까지 펜을 띄울 수 있다",
   "workspace_min": [0.25, -0.20, -0.015],
-  "workspace_max": [0.50, 0.20, 0.03],
+  "_workspace_z": "z 상한은 home(학습 데이터 시작 위치, 펜촉 TCP z 약 0.055) 에서 출발할 수 있게 0.03 -> 0.07 (2026-10-09). 실측 후 다시 정할 것",
+  "workspace_max": [0.50, 0.20, 0.07],
   "paper_z": -0.008,
 
   "_control_period_ns": "CAN 1 Mbps, 관절 피드백 약 200 Hz (piper_sdk 예제 주기 5 ms)",
@@ -43,6 +44,8 @@
 
   "_ready": "기동 시 툴 수직 아래로 서는 준비 자세 (PiperHalParams 와 같은 값)",
   "ready_point": [0.30, 0.0, 0.02],
+  "_home": "run_robot.py --home data(기본): 기동 시 이 플랜지 위치(학습 데이터 시연 시작 위치 평균, pac2026-server envs/piper_sim.py HOME_FLANGE_POS)를 그리기 자세 TCP 점으로 바꿔 ready_point 대신 쓴다",
+  "home_flange": [0.212, 0.003, 0.293],
   "ready_joint_speed": 0.5,
   "max_joint_speed": 2.0,
 

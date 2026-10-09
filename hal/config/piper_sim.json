@@ -14,7 +14,7 @@
   "alpha_max": 1.0,
   "_workspace": "그리기 자세(yaw 0) 로 펜촉이 닿는 영역 (5 cm 격자 스캔). 받침 0.8 cm -> 종이 면 z = -0.008. 그 위 3 cm 까지 펜을 띄울 수 있다",
   "workspace_min": [
-    0.25,
+    0.22,
     -0.2,
     -0.015
   ],
@@ -48,8 +48,14 @@
     0.0,
     0.02
   ],
+  "_home": "piper.json 과 같음",
+  "home_flange": [
+    0.212,
+    0.003,
+    0.293
+  ],
   "ready_joint_speed": 0.5,
   "max_joint_speed": 2.0,
   "can_interface": "can0",
-  "_sim_note": "시뮬(run_robot.py --hal piper-sim) 전용. piper.json 과 같고 workspace_max z 만 0.03 -> 0.08 (학습 데이터의 접근 높이: 펜촉이 종이 위 4~5cm). 실물 설정은 piper.json 을 쓴다."
+  "_sim_note": "시뮬(run_robot.py --hal piper-sim) 전용. piper.json 과 같고 workspace_max z 만 0.03 -> 0.08 (학습 데이터의 접근 높이: 펜촉이 종이 위 4~5cm). 실물 설정은 piper.json 을 쓴다. workspace_min x 0.25 -> 0.22: PAC_TCP_RPY(데이터 자세) 로 시험할 때 home 의 펜촉 x 가 0.245 다."
 }

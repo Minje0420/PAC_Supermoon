@@ -26,12 +26,12 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `ai_client/` | AI 노드: 스냅샷 수신 → 카메라 → 정책 서버 원격 추론 → 청크 송신. `frame_adapter.py` 좌표 변환, `protocol.py` 는 제어 계층 규약을 그대로 재사용 |
+| `ai_client/` | AI 노드: 스냅샷 수신 → 카메라 → 정책 서버 원격 추론 → 청크 송신. `frame_adapter.py` 좌표 변환, `protocol.py` 는 제어 계층 규약을 그대로 재사용, `bench_inference.py` 추론 지연 벤치마크 |
 | `control/` | 제어 계층 (PAC_hal `control/`, 자체 README·docs·tests·C++ 빠른 경로) |
 | `hal/` | HAL (PAC_hal `hal/`): Piper·SO-arm C++ HAL, URDF, 설정 `hal/config/*.json`, `bindings/` |
 | `sim/` | Piper 부스 MuJoCo 모델(HAL URDF 기구학) + 시뮬 HAL + 선 텍스처 |
 | `run/` | `run_robot.py`(제어 루프 + HAL), `start_sim.sh`, `start_real.sh` |
-| `tests/` | ai_client 테스트 (`./run_tests.sh` 가 control·HAL C++ 테스트까지 돌린다) |
+| `tests/` | ai_client 테스트, `test_protocol_compat.py`(청크 조립·클립·validator 통과 + 서버 규약 복사본과 바이트 일치). `./run_tests.sh` 가 control·HAL C++ 테스트까지 돌린다 |
 
 ## 설치
 
@@ -50,6 +50,8 @@ ROS 가 셸에 잡혀 있으면 그 pytest 플러그인이 끼어드므로 명�
 ```bash
 # 0) 서버 연결·지연만 확인 (로봇·카메라 없이)
 PYTHONPATH= .venv/bin/python -m ai_client.ai_node --policy-server tcp://<서버>:5560 --fake-snapshot --dry-run --iterations 30
+#    단계별 지연(p50/p95/max: 서버 추론 / 네트워크 / 좌표 변환 / 끝-끝, max_age 300ms 대비 여유)
+PYTHONPATH= .venv/bin/python -m ai_client.bench_inference --policy-server tcp://<서버>:5560
 
 # 1) 시뮬 배포 — 제어 계층 + MuJoCo Piper 부스 + AI 노드. 끝나면 채점 결과(progress, cov5, 선까지 거리)
 SERVER=tcp://<서버>:5560 ./run/start_sim.sh curve 1 90
@@ -60,6 +62,11 @@ PYTHONPATH= .venv/bin/python run/run_robot.py --hal piper-fake --duration 30
 # 3) 실물 — 처음이면 hal/cpp/build/piper_can_probe 로 각도·부호부터 확인 (읽기만 함)
 SERVER=tcp://<서버>:5560 ./run/start_real.sh            # 펜 토출은 기본 off (EEF_MODE=gripper_threshold)
 ```
+
+시작하면 로봇이 **home 자세**로 천천히 이동한 뒤 제어 루프·AI 노드가 시작한다. home 은 기본으로 학습 데이터 시연의
+시작 위치(`hal/config/*.json` 의 `home_flange`, 플랜지 (0.212, 0.003, 0.293) → 그리기 자세 펜촉 TCP 약 (0.312, 0.003, 0.055))이고,
+`run_robot.py --home ready` / `HOME_POSE=ready ./run/start_real.sh` 면 예전 `ready_point` 다. `start_real.sh` 는 'yes' 확인 한 번
+뒤 home 도착(스냅샷 소켓 생성)을 기다렸다가 AI 노드를 자동으로 띄운다.
 
 따로 띄울 때: `run/run_robot.py --hal {sim,piper-sim,piper-fake,piper-can,so-arm-fake}` 와
 `python -m ai_client.ai_node --policy-server ... --camera {realsense,zmq,blank} --overview-camera {realsense,zmq,none}`.
@@ -84,7 +91,7 @@ EE 모니터: `PYTHONPATH= .venv/bin/python control/tools/ee_monitor.py`.
      일부 자세에서 `ik_unreachable` → FAULT.
    - 결론: 실물 전에 `piper_pen_tcp.py --grip-pitch-deg ≈75.5`(+ 실측 펜 기울기)로 HAL TCP 를 다시 만들고
      `frame_adapter.py` 값을 맞추거나, HAL 자세로 시연을 다시 모아 학습해야 한다.
-2. **작업공간 높이.** `hal/config/piper.json` 은 펜촉 z ≤ 0.03(종이 위 3.8cm). 학습 데이터의 접근 높이(4~5cm)를
+2. **작업공간 높이.** `hal/config/piper.json` 은 펜촉 z ≤ 0.07(home 에서 출발하려고 0.03 에서 올림, 2026-10-09). 이 범위를
    넘으면 청크가 거부되고 2초 뒤 FAULT. 시뮬은 `piper_sim.json`(z ≤ 0.08)을 쓴다. 실물 값은 측정 후 정할 것.
 3. **제어 루프는 Python 기준 구현(500 Hz)이다.** PAC_hal 의 목표는 C++ 빠른 경로(1 kHz)지만 그 실행기는 아직 없다.
    HAL 자체는 C++ 원본(I/O 스레드, IK, 준비 자세, 관절 스텝 제한)을 그대로 쓴다.

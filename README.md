@@ -14,8 +14,8 @@ pac2026-server (이 저장소)                                pac2026-client (�
 uv sync          # .venv (Python 3.10, lerobot 0.4.4, torch cu128, mujoco ...)
 ```
 
-`datasets/`, `outputs/` 는 기존 작업 폴더(`../pac2026_dataset/`)로 가는 심볼릭 링크다. 옮기려면 링크를 지우고
-실제 폴더를 두면 된다(코드는 `datasets/<repo-id>`, `outputs/<이름>` 상대경로만 쓴다).
+`datasets/`(데이터셋), `outputs/`(학습 결과·평가 로그)는 git에 올리지 않는 로컬 폴더다. 코드는 `datasets/<repo-id>`,
+`outputs/<이름>` 상대경로만 쓴다.
 
 ## 폴더
 

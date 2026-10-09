@@ -1,4 +1,4 @@
-"""이미지 -> seam 특징 (5,) 한 곳에서 정의. 학습(so101_bc_dataset)과 추론(control_bridge.ai_node)이 같이 쓴다.
+"""이미지 -> seam 특징 (5,) 한 곳에서 정의. 학습(so101_bc_dataset)과 추론(control_bridge.policy_server)이 같이 쓴다.
 
 [lookahead 상대 row/h, 상대 col/w, 현재점 곡률, 굵기/max(h,w), 점 개수/(h·w)]
 depth 없는 2D 전용 모드 (docs 3.1 CV 모듈 참고).

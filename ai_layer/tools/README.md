@@ -43,7 +43,14 @@ ACT 6스텝 학습 → 체크포인트 저장(정책+전/후처리) → `bc_infe
 
 ## 규약 검증 / AI 노드 실행 / 추론 지연 벤치마크
 
-`chunk_bridge_test.py`, `ai_node.py`, `bench_inference.py`는 로봇 쪽 코드라 2026-10-09에 pac2026-client 저장소로 옮겼다.
+로봇 쪽 코드라 2026-10-09에 pac2026-client 저장소로 옮겼다:
+
+| 예전 (이 저장소) | 지금 (pac2026-client) |
+|---|---|
+| `control_bridge/ai_node.py` | `ai_client/ai_node.py` (원격 추론: `--policy-server tcp://<이 PC>:5560`) |
+| `tools/chunk_bridge_test.py` | `tests/test_protocol_compat.py` (이 저장소 `control_bridge/protocol.py` 복사본과의 바이트 일치도 검사) |
+| `tools/bench_inference.py` | `ai_client/bench_inference.py` (서버 왕복 = 서버 추론 + 네트워크로 나눠 잰다) |
+
 이 저장소의 배포 진입점은 `ai_layer/control_bridge/policy_server.py`(정책 서버) 하나다.
 
 ## 로봇 오는 날 준비물 (2026-09-21)

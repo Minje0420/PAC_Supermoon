@@ -66,7 +66,7 @@ delta+그리퍼, "wrist" 카메라 키) — `train_bc.py`/`train_rl.py` 등 BC/R
 ## 아직 안 한 것(의도적으로 범위 밖)
 
 - **배포(학습된 정책을 실로봇에서 실행)**: 팀메이트(송지수)가 이미 만든
-  `ai_layer/control_bridge/ai_node.py`(ZeroMQ 브리지)가 있어서, 이번엔 건드리지 않았다
+  `ai_layer/control_bridge/ai_node.py`(ZeroMQ 브리지, 지금은 pac2026-client `ai_client/ai_node.py`)가 있어서, 이번엔 건드리지 않았다
   (2026-10-06 결정 — "일단 수집만, 배포는 나중에"). 나중에 배포까지 연결하려면 그 브리지와
   어떻게 맞물릴지(그대로 쓸지, GUI에서 그 프로세스를 띄우기만 할지) 먼저 정해야 한다.
 - **그리퍼 비례 제어**: 지금은 트리거 on/off를 그리퍼 열림(0)/닫힘(100) 이진값으로만 매핑한다

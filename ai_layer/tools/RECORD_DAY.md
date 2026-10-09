@@ -2,9 +2,12 @@
 
 목표: 녹화 → 점검 → 학습 → 제어 연결까지 **하루 안에 한 바퀴** 돌려본다. 품질은 그 다음.
 
+> 2026-10-09: `ai_node.py`는 pac2026-client `ai_client/ai_node.py`로 옮겼고 추론은 이 저장소의 `policy_server.py`가 한다
+> (`--checkpoint` 대신 `--policy-server tcp://<서버>:5560`). 아래 4번 명령은 그 전 기준이다.
+
 ## 0. 전날
 - [ ] `env_lerobot` 동작 확인: `PYTHONPATH=. python ai_layer/tools/bc_synthetic_test.py`
-- [ ] 다리 동작 확인: `PYTHONPATH=. python ai_layer/tools/chunk_bridge_test.py`
+- [ ] 다리 동작 확인: pac2026-client 에서 `PYTHONPATH= .venv/bin/python -m pytest tests/test_protocol_compat.py -q`
 - [ ] `record_so101.sh` 의 `<...>` 자리 채울 값 목록 준비 (포트, 카메라 시리얼)
 - [ ] 회의 결정 반영: 7번째 채널 → `ai_node.py --eef-mode ...`
 - [ ] 선 인식 튜닝: 실제 선/재료 사진으로 `tools/seam_preview.py` 돌려 `SeamCVConfig` 확정

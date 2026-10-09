@@ -89,6 +89,7 @@ PYTHONPATH=. python ai_layer/control_bridge/policy_server.py --checkpoint output
   (이 테스트가 잡은 버그: placo FK가 float32를 거부 → `kinematics.joint_traj_to_eef_pose_traj`에서 float64 캐스팅)
 - ✅ `tools/chunk_bridge_test.py`: 송지수 규약 코덱 바이트 일치 + 원본 ChunkValidator 통과. `control_bridge/ai_node.py`
   는 `run_live.py --ai external` 과 ZeroMQ 실연결로 청크 수락 확인.
+  (2026-10-09: 둘 다 pac2026-client로 옮겼다 — `tests/test_protocol_compat.py`, `ai_client/ai_node.py`)
 - ✅ `envs/so101_seam_env.py` (MuJoCo, 기범 선배님 2026-09-22) + `train_rl.py`: 병합 후 env_lerobot 에서 재실행
   (reset/step, FK+IK, 관측 9D, SAC 학습 루프 수백 스텝) — 아래 "2026-09-22 병합" 참고.
 - ⚠️ 학습 속도: 학습 스텝당 대략 0.2초 내외 — 장시간(수만~수십만 스텝) 학습은 백그라운드로.

@@ -1,8 +1,13 @@
 __pycache__/
-*.pyc
-*.egg-info/
-.ipynb_checkpoints/
+*.py[cod]
+.pytest_cache/
 .venv/
-# 데이터·학습 결과 (pac2026_dataset 폴더로 가는 심볼릭 링크일 수 있어 / 없이 적는다)
-datasets
-outputs
+*.log
+# 빌드 결과
+hal/bindings/*.so
+hal/cpp/build/
+control/cpp/build/
+# 실행 기록 (control/tools 가 만드는 것)
+control/*.csv
+control/*.json
+trace.json

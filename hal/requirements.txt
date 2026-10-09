@@ -1,0 +1,9 @@
+# HAL 전용 환경 (제어 계층 .venv 와 따로 둔다)
+#   uv venv --python "$(command -v python3)" --prompt hal-venv .venv
+#   uv pip install --python .venv/bin/python -r requirements.txt
+numpy
+scipy
+placo==0.9.3
+# placo 0.9.3 휠은 boost 1.87 로 빌드됐는데 pin 버전을 묶지 않는다.
+# 그냥 두면 boost 1.90 용 pin 이 깔려 import 가 libboost_python312.so.1.87.0 을 못 찾고 죽는다.
+cmeel-boost~=1.87.0

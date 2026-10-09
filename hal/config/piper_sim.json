@@ -1,0 +1,55 @@
+{
+  "_주의": "측정 전 초안. 속도 한계는 실기 확인 후 올린다.",
+  "_출처": "workspace 는 툴 수직 아래 IK 스캔 결과 (hal/README.md 'Piper' 참고). z 는 로봇 바닥면 기준",
+  "name": "piper",
+  "dof": 6,
+  "control_mode": "pose",
+  "supports_force": false,
+  "_orientation": "펜촉이 종이에 닿기만 하면 되므로 그리기 자세를 고정하고 yaw 만 따른다. 쿼터니언 (0,0,0,1) = 그리기 자세 (그리퍼 60 도 숙임, 펜 수평에서 75 도 아래)",
+  "orientation": "yaw_only",
+  "_limits": "펜촉 기준. yaw 를 고정한 채 옆으로 가면 관절이 빨리 돈다: 관절속도/선속도 최대 14 rad/s per m/s (x 0.25 에서 옆으로), 관절속도/yaw속도 최대 3.1 -> 0.05 m/s + 0.15 rad/s 에서 관절 최대 약 1.2 rad/s (HAL 안전망 2 rad/s)",
+  "v_max": 0.05,
+  "a_max": 0.5,
+  "w_max": 0.15,
+  "alpha_max": 1.0,
+  "_workspace": "그리기 자세(yaw 0) 로 펜촉이 닿는 영역 (5 cm 격자 스캔). 받침 0.8 cm -> 종이 면 z = -0.008. 그 위 3 cm 까지 펜을 띄울 수 있다",
+  "workspace_min": [
+    0.25,
+    -0.2,
+    -0.015
+  ],
+  "workspace_max": [
+    0.5,
+    0.2,
+    0.08
+  ],
+  "paper_z": -0.008,
+  "_control_period_ns": "CAN 1 Mbps, 관절 피드백 약 200 Hz (piper_sdk 예제 주기 5 ms)",
+  "control_period_ns": 5000000,
+  "base_frame": "world",
+  "eef_type": "binary",
+  "urdf": "piper/piper_kinematic.urdf",
+  "_yaw_range_deg": "그리기 자세, 종이 위 (0.30, 0, -0.008) 에서 측정. yaw 를 돌리면 작업공간이 줄어든다",
+  "yaw_range_deg": [
+    -55,
+    55
+  ],
+  "_pen": "왼쪽 손가락에 장착, 그리퍼 축에서 바닥 쪽 15 도, 펜촉은 손가락 끝에서 12.5 cm. 그릴 때(쥔 상태) 펜촉은 두 손가락 사이 거의 중심. 바뀌면 tools/piper_pen_tcp.py",
+  "pen_tilt_deg": 15,
+  "pen_beyond_tip_m": 0.125,
+  "pen_lateral_m": 0.0,
+  "grip_pitch_deg": 60,
+  "_eef": "eef=1 -> 그리퍼를 gripper_closed 폭으로 쥔다 -> 3D 펜 토출. 펜을 쥐는 방식에 맞춰 실기에서 맞춘다 [m]",
+  "gripper_open_m": 0.07,
+  "gripper_closed_m": 0.0,
+  "_ready": "기동 시 툴 수직 아래로 서는 준비 자세 (PiperHalParams 와 같은 값)",
+  "ready_point": [
+    0.3,
+    0.0,
+    0.02
+  ],
+  "ready_joint_speed": 0.5,
+  "max_joint_speed": 2.0,
+  "can_interface": "can0",
+  "_sim_note": "시뮬(run_robot.py --hal piper-sim) 전용. piper.json 과 같고 workspace_max z 만 0.03 -> 0.08 (학습 데이터의 접근 높이: 펜촉이 종이 위 4~5cm). 실물 설정은 piper.json 을 쓴다."
+}

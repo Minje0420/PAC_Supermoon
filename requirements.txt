@@ -1,0 +1,10 @@
+# pac2026-client — 로봇 PC(Jetson Thor) 실행 환경. torch/lerobot 불필요(추론은 pac2026-server).
+numpy>=1.26
+scipy>=1.11            # 자세 변환 (frame_adapter, snapshot_adapter)
+pyzmq>=25.0            # 제어 계층 <-> AI 노드 <-> 정책 서버
+opencv-python-headless # 카메라 리사이즈 (학습 데이터와 같은 INTER_AREA)
+pybind11>=2.11         # hal/bindings (C++ HAL -> Python) 빌드
+mujoco>=3.1            # 시뮬 HAL (sim/, --hal piper-sim). 실물만 쓸 거면 없어도 된다
+pytest                 # 테스트
+# RealSense 카메라 (실물): pip 휠이 없는 플랫폼(Jetson 등)은 librealsense를 소스 빌드해 python 바인딩을 설치한다
+#   pip install pyrealsense2

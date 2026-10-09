@@ -1,4 +1,0 @@
-# 개발 / 테스트용 (실행에 필요한 것 + 테스트 도구)
--r requirements.txt
-
-pytest>=8.0            # 검증 버전 9.1.1 — ./run_tests.sh

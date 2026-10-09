@@ -1,37 +1,8 @@
-# ===== 공유하지 않는 작업 폴더 =====
-plan/
-platform/
-rt/
-
-# ===== 파이썬 =====
 __pycache__/
-*.py[cod]
+*.pyc
 *.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# 가상환경 (setup_venv.sh 로 각자 만든다. requirements*.txt 만 공유)
+.ipynb_checkpoints/
 .venv/
-venv/
-env/
-
-# ===== 생성물 =====
-*.log
-# 실행하면서 생기는 기록. 보고서에 넣을 측정 결과는 따로 골라서 커밋한다.
-control/*.csv
-control/*.json
-trace.json
-
-# ===== C++ (control/cpp) =====
-# 빌드 결과와 골든 데이터(약 11 MB, tools/export_golden.py 로 다시 만든다)
-control/cpp/build/
-control/cpp/tests/golden/
-
-# ===== OS / 에디터 =====
-.DS_Store
-Thumbs.db
-*.swp
-*~
-.idea/
-.vscode/
+# 데이터·학습 결과 (pac2026_dataset 폴더로 가는 심볼릭 링크일 수 있어 / 없이 적는다)
+datasets
+outputs
